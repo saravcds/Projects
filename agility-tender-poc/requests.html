@@ -268,6 +268,10 @@ input[type=range],.tog input,.matrix input{accent-color:var(--acc)}
 .nav a:focus-visible{outline-offset:-2px}
 :root[data-theme=dark] .side{border-right:1px solid rgba(255,255,255,.06)}
 .art .ag{margin-bottom:28px}
+#root{min-height:100%}
+.auth{min-height:100vh;min-height:100svh}
+.auth .art{min-height:100%}
+@media(min-width:1500px){.auth{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.art h1{font-size:56px}.art p{font-size:17px}.flow{max-width:460px}.card{width:min(500px,100%)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .vsw{display:inline-flex;background:var(--s3);border-radius:99px;padding:3px;gap:2px}
 .vsw a{padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600;color:var(--mut);text-decoration:none;white-space:nowrap}

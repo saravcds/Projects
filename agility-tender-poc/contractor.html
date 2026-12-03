@@ -275,6 +275,10 @@ input[type=range],.tog input,.matrix input{accent-color:var(--acc)}
 .corner{position:absolute;top:20px;right:20px;display:flex;gap:8px;align-items:center}
 @media(max-width:900px){.auth .form{padding-top:76px}}
 @media(max-width:760px){.vsw{display:none}}
+#root{min-height:100%}
+.auth{min-height:100vh;min-height:100svh}
+.auth .art{min-height:100%}
+@media(min-width:1500px){.auth{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.art h1{font-size:56px}.art p{font-size:17px}.flow{max-width:460px}.card{width:min(500px,100%)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('agTheme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
