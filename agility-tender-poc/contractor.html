@@ -260,6 +260,10 @@ input[type=range],.tog input,.matrix input{accent-color:var(--acc)}
 .co{background:#1C1B1A;border-color:rgba(255,255,255,.08);color:#fff}
 .tc .why{color:var(--warn)}
 @media(max-width:1200px){.rays{display:none}}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.nav a:focus-visible{outline-offset:-2px}
+:root[data-theme=dark] .side{border-right:1px solid rgba(255,255,255,.06)}
+.art .ag{margin-bottom:28px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('agTheme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
