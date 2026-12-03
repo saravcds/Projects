@@ -302,6 +302,8 @@ input[type=range],.tog input,.matrix input{accent-color:var(--acc)}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('agTheme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
 <script>(function(){if(!/^https?:$/.test(location.protocol)||/claude|anthropic/.test(location.hostname))return;var p=location.pathname;if(/\.html$/.test(p)){history.replaceState(null,'',p.replace(/index\.html$/,'').replace(/\.html$/,'')+location.search+location.hash)}document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var m=(a.getAttribute('href')||'').match(/^(index|desk|requests|contractor)\.html(#.*)?$/);if(!m)return;e.preventDefault();location.href=(m[1]==='index'?'/':'/'+m[1])+(m[2]||'')},true)})();</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="db.js"></script>
 </head>
 <body>
 <div id="root"></div>
@@ -379,8 +381,8 @@ function vLogin(){
   return `<div class="auth"><div class="art"><div class="rays" aria-hidden="true">${[70,130,96,190,150,240,180].map(x=>`<i style="height:${x}px"></i>`).join('')}</div>${AG('Request portal')}<div style="position:relative"><h1>Ask procurement for what your team needs</h1><p>Raise a request, get it approved by your department, and follow it all the way to the purchase order.</p>
   <div class="flow"><div><b>1</b>Describe what you need. AI helps you write it clearly</div><div><b>2</b>Your department head approves it against your budget</div><div><b>3</b>Procurement runs the tender or orders from a framework</div><div><b>4</b>Track every step and talk to your buyer in one place</div></div></div><div class="pw" style="position:relative">Powered by <img src="${LOGO_CDS}" alt="CDS"></div></div>
   <div class="form"><div class="corner">${SWITCH}${TOG}</div><div class="card"><h2>Sign in</h2><p class="mut small" style="margin:0 0 16px">Use your Agility account. Your company and department come from your profile.</p>
-  <button class="btn" style="width:100%" data-act="sso"><svg class="ico" viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg>Sign in with Agility account</button>
-  <div class="hr"></div><div class="small mut" style="margin-bottom:8px">Quick sign-in</div><div class="demo">${Object.entries(USERS).map(([k,u])=>`<button data-user="${k}"><span><b>${esc(u.name)}</b><br><span class="small mut">${esc(u.title)} · ${esc(CO[u.co].n)}</span></span><span class="pill ${u.head?'pk':'ok'}">${u.head?'Head':'Requester'}</span></button>`).join('')}</div></div></div></div>`;
+  <form id="loginForm"><label class="f">Work email<input id="em" type="email" autocomplete="username" required></label><label class="f">Password<input id="pw" type="password" autocomplete="current-password" required></label><div id="lerr" class="small" style="color:var(--bad);min-height:20px;margin-bottom:6px">${S.loginErr||''}</div><button class="btn pri" style="width:100%" type="submit">Sign in</button></form>
+  <div class="hr"></div><div class="small mut" style="margin-bottom:8px">Demo accounts</div><div class="demo"><button data-fill="employee@agility-demo.com"><span><b>Ahmed Al-Mansoori</b><br><span class="small mut">Station manager · Menzies Aviation</span></span><span class="pill ok">Requester</span></button><button data-fill="head@agility-demo.com"><span><b>Layla Haddad</b><br><span class="small mut">Head of ground operations · Menzies Aviation</span></span><span class="pill pk">Head</span></button></div></div></div></div></div>`;
 }
 
 /* ---------- shell ---------- */
@@ -492,44 +494,54 @@ const closeModal=()=>modal.classList.remove('on');
 modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
 let tt;function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2600)}
 function readDraft(){const x=S.draft;if(!x)return;const g=id=>document.getElementById(id);if(!g('x_t'))return;x.t=g('x_t').value;x.desc=g('x_desc').value;x.cat=g('x_cat').value;x.qty=g('x_qty').value;x.est=g('x_est').value;x.need=g('x_need').value;x.loc=g('x_loc').value;x.urgent=g('x_urgent').checked}
-const signIn=k=>{S.user=USERS[k];S.draft=null;S.filter='open';location.hash=S.user.head&&myApprovals().length?'approvals':'home';render()};
+const T0=()=>DB.today();
+const busy=m=>{root.innerHTML=`<div style="min-height:100vh;display:grid;place-items:center;color:var(--mut)">${m||'Loading…'}</div>`};
+const fromRow=r=>({id:r.ref,_id:r.id,co:r.company,dept:r.department,t:r.title,cat:r.category,est:+r.est||0,need:r.need_by,by:r.created_by_name,st:r.stage,sub:(r.created_at||'').slice(0,10),buyer:r.buyer,tender:r.tender_code,fw:r.framework,po:r.po,desc:r.description||'',appr:r.approvals||[],msgs:r.messages||[],rej:r.returned||(r.rejected?'Rejected by procurement: '+r.rejected:''),urgent:r.urgent});
+async function load(){const rows=await DB.q(DB.sb.from('requests').select('*').order('created_at',{ascending:false}));S.reqs=rows.map(fromRow)}
+const okUser=p=>p&&['employee','head'].includes(p.role)&&CO[p.company]&&CO[p.company].depts[p.department];
+function setUser(p){S.user={name:p.name,title:p.title||'',co:p.company,dept:p.department,head:p.role==='head',role:p.role}}
+async function save(fn,msg,go){try{await fn();await load();if(go)location.hash=go;render(1);if(msg)toast(msg)}catch(x){toast('Could not save: '+x.message)}}
+async function boot(){busy();let p=null;try{p=await DB.init()}catch(x){}if(okUser(p)){setUser(p);try{await load()}catch(x){toast(x.message)}}else if(p){S.loginErr=DB.wrongPortal(p.role,['employee','head'])}render()}
 
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-act],[data-user],[data-go],[data-f],[data-appr],[data-ret]');if(!el)return;const d=el.dataset;
-  if(d.user){signIn(d.user);return}
+  const el=e.target.closest('[data-act],[data-fill],[data-go],[data-f],[data-appr],[data-ret]');if(!el)return;const d=el.dataset;
+  if(d.fill){document.getElementById('em').value=d.fill;document.getElementById('pw').focus();return}
   if(d.go){location.hash=d.go;return}
   if(d.f){S.filter=d.f;render(1);return}
-  if(d.appr){const r=S.reqs.find(x=>x.id===d.appr);r.appr.push([S.user.name,'Department head','2026-12-03']);r.st=finNeeded(r)?2:3;if(r.st===3)r.buyer='Procurement team';toast(`${r.id} approved${r.st===2?', now with finance':', now with procurement'}`);render(1);return}
+  if(d.appr){const r=S.reqs.find(x=>x.id===d.appr);const ap=[...r.appr,[S.user.name,'Department head',T0()]].concat(finNeeded(r)?[['Finance','Above $1M check',T0()]]:[]);el.disabled=true;save(async()=>{await DB.q(DB.sb.from('requests').update({approvals:ap,stage:3,returned:null}).eq('id',r._id));await DB.log(S.user.name,`approved ${r.id}`)},`${r.id} approved and sent to procurement`);return}
   if(d.ret){openModal(`<h2>Return ${esc(d.ret)}</h2><p class="small mut">Tell the requester what to change. They can edit and resubmit.</p><form id="retForm" data-id="${esc(d.ret)}"><label class="f">Comment<textarea id="retC" rows="3" required>Please add the civil defence inspection report and split the sprinkler work into a separate line.</textarea></label><button class="btn pri" type="submit">Return request</button></form>`);return}
   const a=d.act;
   if(a==='close'){closeModal();return}
   if(a==='menu'){document.getElementById('app').classList.toggle('nav-open');return}
-  if(a==='sso'){toast('Your Agility account opens here. Use a quick sign-in below for the demo.');return}
-  if(a==='signout'){S.user=null;history.replaceState(null,'',location.pathname);render();return}
+  if(a==='signout'){DB.signOut().then(()=>{S.user=null;S.loginErr='';history.replaceState(null,'',location.pathname);render()});return}
   if(a==='aiWrite'){readDraft();const x=S.draft;if(!x.t&&!x.desc){toast('Write a title or a few notes first');return}el.textContent='Writing…';setTimeout(()=>{x.aiDone=true;x.desc=(x.desc?x.desc.trim()+'\n\n':'')+`Scope: supply, delivery and commissioning to ${x.loc}. Minimum 2-year warranty with local service support within 24 hours. Training for operators and maintenance staff. Must meet Agility HSE standards and local regulations.`;render(1);toast('Spec drafted. Check it before you submit.')},700);return}
   if(a==='clear'){S.draft=newDraft();render(1);return}
-  if(a==='callOff'){readDraft();const x=S.draft;const fw=FRAMEWORKS.find(f=>f.cat===x.cat&&f.co===S.user.co);const id='REQ-'+(1058+S.reqs.length-8);
-    S.reqs.unshift({id,co:S.user.co,dept:S.user.dept,t:x.t||('Order: '+x.cat),cat:x.cat,est:+x.est||0,need:x.need,by:S.user.name,st:S.user.head?6:1,sub:'2026-12-03',fw:fw.ref,po:S.user.head?'PO-'+S.user.co+'-'+(55200+S.reqs.length):null,desc:x.desc,appr:S.user.head?[[S.user.name,'Department head','2026-12-03']]:[],msgs:[]});
-    S.draft=null;toast(S.user.head?`Ordered from ${fw.ref}. Purchase order raised.`:`Call-off sent to ${dep(S.user).head} for approval`);location.hash='r-'+id.toLowerCase();return}
+  if(a==='callOff'){readDraft();const x=S.draft;const fw=FRAMEWORKS.find(f=>f.cat===x.cat&&f.co===S.user.co);const ref=DB.nextRef(S.reqs.map(r=>r.id),'REQ-');const own=S.user.head;
+    const row={ref,company:S.user.co,department:S.user.dept,title:x.t||('Order: '+x.cat),description:x.desc,category:x.cat,est:+x.est||0,need_by:x.need,urgent:x.urgent,stage:own?6:1,created_by:DB.user.id,created_by_name:S.user.name,framework:fw.ref,po:own?'PO-'+S.user.co+'-'+(55200+S.reqs.length):null,approvals:own?[[S.user.name,'Department head',T0()]]:[]};
+    S.draft=null;save(async()=>{await DB.q(DB.sb.from('requests').insert(row));await DB.log(S.user.name,`ordered from framework ${fw.ref} (${ref})`)},own?`Ordered from ${fw.ref}. Purchase order raised.`:`Call-off sent to ${dep(S.user).head} for approval`,'r-'+ref.toLowerCase());return}
   if(a==='submit'){readDraft();const x=S.draft;const miss=[[x.t,'title'],[x.desc,'description'],[x.cat,'category'],[+x.est>0,'cost'],[x.need,'date']].filter(m=>!m[0]).map(m=>m[1]);
     if(miss.length){toast('Add the '+miss.join(', '));return}
-    const id='REQ-'+(1058+S.reqs.length-8);const own=S.user.head;const est=+x.est;
-    const r={id,co:S.user.co,dept:S.user.dept,t:x.t,cat:x.cat,est,need:x.need,by:S.user.name,st:own?(est>=1e6?2:3):1,sub:'2026-12-03',desc:x.desc,urgent:x.urgent,appr:own?[[S.user.name,'Department head','2026-12-03']]:[],msgs:[]};
-    if(r.st===3)r.buyer='Procurement team';
-    S.reqs.unshift(r);S.draft=null;toast(own?'Submitted. As head of department, your approval is recorded.':`Submitted to ${dep(S.user).head} for approval`);location.hash='r-'+id.toLowerCase();return}
+    const ref=DB.nextRef(S.reqs.map(r=>r.id),'REQ-');const own=S.user.head;const est=+x.est;
+    const row={ref,company:S.user.co,department:S.user.dept,title:x.t,description:x.desc,category:x.cat,est,need_by:x.need,urgent:x.urgent,stage:own?3:1,created_by:DB.user.id,created_by_name:S.user.name,approvals:own?[[S.user.name,'Department head',T0()]].concat(est>=1e6?[['Finance','Above $1M check',T0()]]:[]):[]};
+    el.disabled=true;S.draft=null;save(async()=>{await DB.q(DB.sb.from('requests').insert(row));await DB.log(S.user.name,`raised ${ref}: ${x.t}`)},own?'Submitted. Your approval is recorded and it is now with procurement.':`Submitted to ${dep(S.user).head} for approval`,'r-'+ref.toLowerCase());return}
 });
-document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
-  if(f.id==='msgForm'){const v=document.getElementById('msgIn').value.trim();if(!v)return;const r=S.reqs.find(x=>x.id===f.dataset.id);r.msgs.push([S.user.name,S.user.head?'Department head':'Requester','2026-12-03',v]);render(1);return}
-  if(f.id==='retForm'){const r=S.reqs.find(x=>x.id===f.dataset.id);r.rej=document.getElementById('retC').value;closeModal();toast(`${r.id} returned to ${r.by}`);render(1);return}
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
+  if(f.id==='loginForm'){const err=document.getElementById('lerr');err.textContent='';const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Signing in…';
+    try{const p=await DB.signIn(document.getElementById('em').value,document.getElementById('pw').value);
+      if(!okUser(p)){err.innerHTML=DB.wrongPortal(p.role,['employee','head'])||'This account has no department set up.';btn.disabled=false;btn.textContent='Sign in';return}
+      setUser(p);S.draft=null;S.filter='open';S.loginErr='';await load();location.hash=S.user.head&&myApprovals().length?'approvals':'home';render()}
+    catch(x){err.textContent=x.message;btn.disabled=false;btn.textContent='Sign in'}return}
+  if(f.id==='msgForm'){const v=document.getElementById('msgIn').value.trim();if(!v)return;const r=S.reqs.find(x=>x.id===f.dataset.id);const m=[...r.msgs,[S.user.name,S.user.head?'Department head':'Requester',T0(),v]];save(()=>DB.q(DB.sb.from('requests').update({messages:m}).eq('id',r._id)));return}
+  if(f.id==='retForm'){const r=S.reqs.find(x=>x.id===f.dataset.id);const c=document.getElementById('retC').value;closeModal();save(async()=>{await DB.q(DB.sb.from('requests').update({returned:c}).eq('id',r._id));await DB.log(S.user.name,`returned ${r.id}`)},`${r.id} returned to ${r.by}`);return}
 });
 document.addEventListener('change',e=>{const t=e.target;
   if(['x_cat','x_est'].includes(t.id)){readDraft();render(1);return}
   if(t.id==='x_files'){readDraft();S.draft.files=[...t.files].map(f=>f.name);render(1);return}
   if(t.id&&t.id.startsWith('x_'))readDraft();
 });
-window.addEventListener('hashchange',()=>{if(S.user){if(S.route==='new')readDraft();render()}});
+window.addEventListener('hashchange',async()=>{if(S.user){if(S.route==='new')readDraft();try{await load()}catch(x){}render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
-render();
+boot();
 }
 </script>
 <script>document.addEventListener('click',function(e){var b=e.target.closest('[data-theme-toggle]');if(!b)return;var t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('agTheme',t)}catch(_){}});</script>

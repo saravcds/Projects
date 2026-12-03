@@ -283,6 +283,8 @@ input[type=range],.tog input,.matrix input{accent-color:var(--acc)}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('agTheme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
 <script>(function(){if(!/^https?:$/.test(location.protocol)||/claude|anthropic/.test(location.hostname))return;var p=location.pathname;if(/\.html$/.test(p)){history.replaceState(null,'',p.replace(/index\.html$/,'').replace(/\.html$/,'')+location.search+location.hash)}document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var m=(a.getAttribute('href')||'').match(/^(index|desk|requests|contractor)\.html(#.*)?$/);if(!m)return;e.preventDefault();location.href=(m[1]==='index'?'/':'/'+m[1])+(m[2]||'')},true)})();</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="db.js"></script>
 </head>
 <body>
 <div id="root"></div>
@@ -294,7 +296,7 @@ const LOGO="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAK4AAABACAYAAACDQkwcAA
 const AG=s=>`<span class="ag"><img class="lg-l" src="agility-logo.png" alt="Agility"><img class="lg-d" src="agility-logo-white.png" alt="Agility"><span>${s}</span></span>`;
 const TOG='<button class="btn sm tgl" data-theme-toggle aria-label="Switch light or dark mode" title="Light or dark mode"><svg class="ico moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="ico sun" viewBox="0 0 24 24"><path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg></button>';
 const SWITCH='<nav class="vsw" aria-label="Switch view"><a class="" href="requests.html">Requests</a><a class="" href="desk.html">Tender desk</a><a class="on" href="contractor.html">Contractors</a></nav>';
-const TODAY=new Date('2026-12-03T09:00:00');
+const TODAY=(()=>{const d=new Date();d.setHours(9,0,0,0);return d})();
 const D=s=>new Date(s+'T12:00:00');
 const days=s=>Math.round((D(s)-TODAY)/864e5);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -328,7 +330,7 @@ function requiredDocs(p){
 }
 
 /* published tenders the portal can see (sample) */
-const TENDERS=[
+let TENDERS=[
  {code:'ALP-RUH-011',title:'Chiller plant replacement, Riyadh park',u:'ALP',cat:'Construction & MEP',country:'Saudi Arabia',city:'Riyadh',route:'RFQ',access:'Open to qualified vendors',stage:'Published',qa:'2026-12-08',dl:'2026-12-14',open:'2026-12-14',items:[['Water-cooled chillers, 1,000 TR','unit',3],['Chilled water pumps','unit',6],['BMS integration','lot',1],['Testing and commissioning','lot',1]],scope:'Remove three end-of-life chillers and supply, install and commission three water-cooled chillers with new pumps, controls and BMS integration. Work happens in a live warehouse, so night shifts and a phased shutdown plan are required.',att:['Tender conditions.pdf','Scope and specifications.pdf','Drawings (12 sheets).zip','Pricing schedule.xlsx']},
  {code:'ALP-JED-016',title:'HVAC maintenance, Jeddah park (2 years)',u:'ALP',cat:'Construction & MEP',country:'Saudi Arabia',city:'Jeddah',route:'RFP, two-envelope',access:'Open to qualified vendors',stage:'Q&A open',qa:'2026-12-10',dl:'2026-12-21',open:'2026-12-22',items:[['Planned preventive maintenance, year 1','lot',1],['Planned preventive maintenance, year 2','lot',1],['Reactive call-outs (estimated 120 per year)','call-out',240],['Spare parts allowance','lot',1]],scope:'Two-year planned and reactive maintenance of HVAC systems across 6 warehouses (about 140,000 m²). 4-hour response for critical faults, monthly reporting through the Agility CMMS.',att:['Tender conditions.pdf','Asset register.xlsx','SLA schedule.pdf']},
  {code:'ALP-JED-017',title:'Fire life safety upgrade, Jeddah park',u:'ALP',cat:'Construction & MEP',country:'Saudi Arabia',city:'Jeddah',route:'RFP',access:'Invite only',invited:false,stage:'Published',qa:'2026-12-12',dl:'2026-12-23',open:'2026-12-23',items:[['Fire alarm replacement','lot',1],['Sprinkler extension','lot',1]],scope:'Upgrade of fire alarm and sprinkler systems in two warehouses to current civil defence code.',att:['Tender conditions.pdf']},
@@ -339,7 +341,7 @@ const TENDERS=[
  {code:'MNZ-DXB-019',title:'Aircraft pushback tugs (6 units), Middle East',u:'MNZ',cat:'Ground support equipment',country:'UAE',city:'Dubai',route:'RFQ + e-auction',access:'Open to qualified vendors',stage:'Published',qa:'2026-12-05',dl:'2026-12-08',open:'2026-12-08',items:[['Towbarless pushback tugs','unit',6]],scope:'Supply of six towbarless pushback tugs.',att:['Tender conditions.pdf']},
  {code:'AGS-FLT-008',title:'Fleet telematics and tracking',u:'AGS',cat:'IT & telematics',country:'Kuwait',city:'Kuwait City',route:'RFP',access:'Open to qualified vendors',stage:'Published',qa:'2026-12-06',dl:'2026-12-11',open:'2026-12-11',items:[['Telematics units','unit',450],['Platform licence, 3 years','lot',1]],scope:'Telematics hardware and platform for 450 vehicles.',att:['Tender conditions.pdf']}
 ];
-const QA={'ALP-RUH-011':[{q:'Can the existing chiller foundations be reused?',a:'Yes, subject to a structural check by the contractor. Include the check in your price.'},{q:'Are night shifts allowed?',a:'Yes, 20:00 to 06:00, with 48 hours notice to the park manager.'}],'ALP-JED-016':[{q:'Is the CMMS licence provided by Agility?',a:'Yes. The contractor gets user accounts at no cost.'}]};
+let QA={'ALP-RUH-011':[{q:'Can the existing chiller foundations be reused?',a:'Yes, subject to a structural check by the contractor. Include the check in your price.'},{q:'Are night shifts allowed?',a:'Yes, 20:00 to 06:00, with 48 hours notice to the park manager.'}],'ALP-JED-016':[{q:'Is the CMMS licence provided by Agility?',a:'Yes. The contractor gets user accounts at no cost.'}]};
 
 const S={
  view:'login',mfa:false,route:'home',tFilter:'eligible',bidDraft:{},notifOpen:false,
@@ -375,9 +377,9 @@ function vLogin(){
   <div class="flow"><div><b>1</b>Register your company and choose which Agility businesses you serve</div><div><b>2</b>Upload documents. AI checks them in minutes</div><div><b>3</b>Agility procurement pre-qualifies you per service</div><div><b>4</b>See only the tenders you are eligible for, and bid online</div></div></div><div class="pw" style="position:relative">Powered by <img src="${LOGO}" alt="CDS"></div></div>
   <div class="form"><div class="corner">${SWITCH}${TOG}</div><div class="card">${S.mfa?`<h2>Check your phone</h2><p class="mut small">Enter the 6-digit code sent to +966 5x xxx 2213. In the demo any 6 digits work.</p><form id="mfaForm"><div class="otp">${[0,1,2,3,4,5].map(i=>`<input inputmode="numeric" maxlength="1" aria-label="Digit ${i+1}" data-otp="${i}">`).join('')}</div><div class="row" style="margin-top:18px"><button class="btn pri" type="submit">Verify and sign in</button><button class="btn ghost" type="button" data-act="back">Back</button></div></form>`:
   `<h2>Sign in</h2><p class="mut small" style="margin:0 0 16px">For vendors and contractors working with Agility.</p>
-  <form id="loginForm"><label class="f">Work email<input id="em" type="email" autocomplete="username" value="omar.haddad@alnoor-mep.example"></label><label class="f">Password<input id="pw" type="password" autocomplete="current-password" value="demo-password"></label><div class="row" style="justify-content:space-between"><button class="btn pri" type="submit">Sign in</button><a href="#" class="small mut" data-act="forgot">Forgot password?</a></div></form>
+  <form id="loginForm"><label class="f">Work email<input id="em" type="email" autocomplete="username" required></label><label class="f">Password<input id="pw" type="password" autocomplete="current-password" required></label><div id="lerr" class="small" style="color:var(--bad);min-height:20px;margin-bottom:6px">${S.loginErr||''}</div><button class="btn pri" style="width:100%" type="submit">Sign in</button></form>
   <div class="hr"></div><div class="small mut" style="margin-bottom:8px">New to Agility?</div><button class="btn" style="width:100%" data-act="register">Register your company</button>
-  <div class="hr"></div><div class="small mut" style="margin-bottom:8px">Quick sign-in</div><div class="demo"><button data-act="demoIn"><span><b>Al Noor MEP Contracting</b><br><span class="small mut">Qualified vendor, KSA, 3 services</span></span><span class="pill ok">Sign in</span></button><button data-act="register"><span><b>New company</b><br><span class="small mut">Walk through onboarding</span></span><span class="pill pk">Start</span></button></div>`}
+  <div class="hr"></div><div class="small mut" style="margin-bottom:8px">Demo account</div><div class="demo"><button data-fill="vendor@agility-demo.com"><span><b>Al Noor MEP Contracting</b><br><span class="small mut">Omar Haddad · qualified vendor, KSA</span></span><span class="pill ok">Use</span></button></div></div>`}
   </div></div></div>`;
 }
 
@@ -407,7 +409,9 @@ function vWiz(){
    <label class="f">Commercial registration number<input id="w_reg" value="${esc(w.reg)}" inputmode="numeric"></label>
    <label class="f">VAT or tax number<input id="w_vat" value="${esc(w.vat)}"></label>
    <label class="f">Website<input id="w_web" value="${esc(w.web)}" placeholder="company.com"></label>
-   <label class="f">Contact email<input id="w_email" type="email" value="${esc(w.email)}"></label>
+   <label class="f">Contact email (your sign-in)<input id="w_email" type="email" value="${esc(w.email)}" autocomplete="username"></label>
+   <label class="f">Contact name<input id="w_cname" value="${esc(w.cname||'')}"></label>
+   <label class="f">Create a password (8+ characters)<input id="w_pw" type="password" value="${esc(w.pw||'')}" autocomplete="new-password"></label>
    <label class="f">Contact phone<input id="w_phone" type="tel" value="${esc(w.phone)}"></label>
    <label class="f">Year founded<input id="w_founded" inputmode="numeric" value="${esc(w.founded)}"></label>
    <label class="f">Employees<select id="w_staff">${['1 to 10','11 to 50','51 to 250','251 to 1,000','More than 1,000'].map(o=>`<option ${w.staff===o?'selected':''}>${o}</option>`).join('')}</select></label></div>
@@ -431,16 +435,16 @@ function vWiz(){
   return wizShell(body+nav,wizSummary());
 }
 function readWiz(){const w=S.wiz;if(!w)return;const g=id=>document.getElementById(id);
-  ['name','legal','country','reg','vat','web','email','phone','founded','staff','maxv'].forEach(k=>{const el=g('w_'+k);if(el)w[k]=el.value});}
+  ['name','legal','country','reg','vat','web','email','phone','founded','staff','maxv','cname','pw'].forEach(k=>{const el=g('w_'+k);if(el)w[k]=el.value});}
 
 /* ---------- review status ---------- */
 function vReview(){
   const w=S.wiz;const st=S.reviewStep||1;
   const steps=[['Submitted','Received '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'})],['AI document check',`${Object.keys(w.docs).length} documents read: names, numbers and dates match`],['Sanctions and ownership screening','No matches on company or owners'],['Agility procurement review','Usually 3 to 5 working days'],['Qualified per service','Tenders open in your portal']];
-  return `<div class="wiz"><div class="wtop">${AG('Supplier registration')}<div class="row">${TOG}<button class="btn sm ghost" data-act="toLogin">Sign out</button></div></div>
+  return `<div class="wiz"><div class="wtop">${AG('Supplier registration')}<div class="row">${TOG}<button class="btn sm ghost" data-act="signout">Sign out</button></div></div>
   <div class="head"><div><h1>Thanks, ${esc(w.name||'your company')} is under review</h1><p>We'll email ${esc(w.email||'you')} when you're qualified. Here is where things stand.</p></div></div>
   <div class="wgrid"><div class="panel"><div class="timeline">${steps.map((x,i)=>`<div class="ts ${i+1<st?'done':i+1===st?'now':''}"><span class="b">${i+1<st?'✓':i+1}</span><div><b>${x[0]}</b><div class="small mut">${x[1]}</div></div></div>`).join('')}</div>
-  ${st>=4?`<div class="hr"></div><div class="small mut" style="margin-bottom:8px">Demo only: act as Agility procurement</div><button class="btn pri" data-act="approve">Approve pre-qualification</button>`:''}</div>
+  ${S.vRejected?`<div class="hr"></div><div class="small" style="color:var(--bad)">Agility procurement did not approve this registration. Contact Agility procurement for details.</div>`:st>=4?`<div class="hr"></div><div class="small mut" style="margin-bottom:8px">Agility procurement approves registrations in the Tender desk, under Vendors.</div><button class="btn pri" data-act="checkStatus">Check status</button>`:''}</div>
   <div>${wizSummary()}</div></div></div>`;
 }
 
@@ -482,9 +486,9 @@ function pTender(code){
   ${r.length?`<div class="ai-box" style="margin-bottom:14px"><h4>Why you can't bid on this tender</h4><ul>${r.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="small mut" style="margin-top:8px">You can ask Agility to review your eligibility. Adding a service or country needs the matching documents.</div></div>`:''}
   <div class="grid2"><div><div class="panel"><h2>Scope</h2><p style="margin:8px 0 0">${esc(t.scope)}</p></div>
    <div class="panel"><h2>Line items to price</h2><div class="scroll"><table><thead><tr><th>Item</th><th>Unit</th><th class="num">Qty</th></tr></thead><tbody>${t.items.map(i=>`<tr><td>${esc(i[0])}</td><td>${esc(i[1])}</td><td class="num">${i[2]}</td></tr>`).join('')}</tbody></table></div></div>
-   <div class="panel"><h2>Clarifications</h2><div class="sub">Answers are shared with every bidder, without the name of who asked</div><div class="list">${qa.map(x=>`<div class="li" style="align-items:flex-start"><div class="grow"><div class="t1">${esc(x.q)}</div><div class="t2">${esc(x.a)}</div></div><span class="pill ok">Answered</span></div>`).join('')||'<div class="empty">No questions yet.</div>'}</div>
+   <div class="panel"><h2>Clarifications</h2><div class="sub">Answers are shared with every bidder, without the name of who asked</div><div class="list">${qa.map(x=>`<div class="li" style="align-items:flex-start"><div class="grow"><div class="t1">${esc(x.q)}</div><div class="t2">${x.a?esc(x.a):'Waiting for Agility to answer'}</div></div><span class="pill ${x.a?'ok':'pk'}">${x.a?'Answered':'Pending'}</span></div>`).join('')||'<div class="empty">No questions yet.</div>'}</div>
    ${!r.length&&days(t.qa)>=0?`<form id="askForm" data-code="${t.code}" style="margin-top:12px"><label class="f">Ask a question (until ${fd(t.qa)})<textarea id="askQ" rows="3"></textarea></label><button class="btn sm" type="submit">Send question</button></form>`:''}</div></div>
-  <div><div class="panel"><h2>Key dates</h2><div class="timeline" style="margin-top:12px">${[['Published','2 Dec 2026',1],['Questions close',fd(t.qa),days(t.qa)<0],['Bid deadline',fd(t.dl),0],['Bids opened (2 Agility officers)',fd(t.open),0]].map((x,i)=>`<div class="ts ${x[2]?'done':''}"><span class="b">${x[2]?'✓':i+1}</span><div><b>${x[0]}</b><div class="small mut">${x[1]}</div></div></div>`).join('')}</div></div>
+  <div><div class="panel"><h2>Key dates</h2><div class="timeline" style="margin-top:12px">${[['Published',t.pub?fd(t.pub):'Published',1],['Questions close',fd(t.qa),days(t.qa)<0],['Bid deadline',fd(t.dl),0],['Bids opened (2 Agility officers)',fd(t.open),0]].map((x,i)=>`<div class="ts ${x[2]?'done':''}"><span class="b">${x[2]?'✓':i+1}</span><div><b>${x[0]}</b><div class="small mut">${x[1]}</div></div></div>`).join('')}</div></div>
   <div class="panel"><h2>Tender documents</h2><div class="list">${t.att.map(a=>`<div class="li"><div class="grow"><div class="t1" style="font-weight:600">${esc(a)}</div></div><span class="pill">${r.length?'Locked':'Download'}</span></div>`).join('')}</div></div></div></div>`;
 }
 const techFor=t=>t.route.includes('two-envelope')||t.route==='RFP'?['Method statement','Programme','HSE plan','Team CVs','References (3 similar projects)']:['Product datasheets','Delivery programme'];
@@ -520,7 +524,7 @@ P.bids=()=>{
   <div class="kpis">${kpi('Bids sent',E.length,'last 12 months')}${kpi('Awaiting result',E.filter(([c,b])=>['Sealed','Under evaluation','Clarification requested','Submitted'].includes(b.st)).length,'sealed or under evaluation')}${kpi('Win rate',E.length?Math.round(E.filter(([c,b])=>b.st==='Awarded').length/E.length*100)+'%':'–','of decided bids',1)}</div>
   ${E.map(([c,b])=>`<div class="panel"><div class="ph"><div><div class="row">${uTag(b.u)}<span class="pill mono">${c}</span><span class="pill ${cls[b.st]||''}">${esc(b.st)}</span></div><h2 style="margin-top:10px">${esc(b.title)}</h2><div class="sub">Submitted ${fd(b.sub)}${b.note?' · '+esc(b.note):''}</div></div><div class="num" style="font-size:22px">${F(b.total)}</div></div>
   ${b.st==='Clarification requested'?`<div class="ai-box"><h4>Agility asks</h4><p style="margin:4px 0 10px">${esc(b.clar)}</p><form id="clarForm" data-code="${c}"><label class="f">Your answer<textarea id="clarA" rows="3">Confirmed: temporary site power is excluded. Option price for temporary power for 13 months: $96,000.</textarea></label><button class="btn sm pri" type="submit">Send answer</button></form></div>`:''}
-  ${b.st==='Awarded'?'<div class="row"><button class="btn sm" data-act="award">View award letter</button></div>':''}</div>`).join('')||'<div class="empty">No bids yet.</div>'}`;
+  ${b.st==='Awarded'?`<div class="row"><button class="btn sm" data-act="award" data-code="${c}">View award letter</button></div>`:''}</div>`).join('')||'<div class="empty">No bids yet.</div>'}`;
 };
 P.documents=()=>{
   const me=S.me;
@@ -565,33 +569,60 @@ const openModal=h=>{mbox.innerHTML=`<button class="x" data-act="close" aria-labe
 const closeModal=()=>modal.classList.remove('on');
 modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
 let tt;function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2600)}
-const signIn=()=>{S.me=demoMe();S.tFilter='eligible';S.view='portal';S.mfa=false;location.hash='home';render()};
+const DDAY=s=>s?String(s).slice(0,10):null;
+async function loadVendor(){
+  const p=DB.profile;if(!p||!p.vendor_id)return null;
+  const [vs,tAll,bs,qs]=await Promise.all([DB.q(DB.sb.from('vendors').select('*').eq('id',p.vendor_id)),DB.q(DB.sb.from('tenders').select('*').neq('stage','Draft')),DB.q(DB.sb.from('bids').select('*').eq('vendor_id',p.vendor_id)),DB.q(DB.sb.from('questions').select('*').order('created_at'))]);
+  const v=vs[0];if(!v)return null;
+  const byCode={};tAll.forEach(t=>byCode[t.code]=t);
+  TENDERS=tAll.filter(t=>['Published','Q&A open'].includes(t.stage)).map(t=>({code:t.code,title:t.title,u:t.bu,cat:t.cat,country:t.country,city:t.city||'',route:t.route||'RFP',access:t.access||'Open to qualified vendors',invited:t.invited_ok!==false,stage:t.stage,qa:DDAY(t.qa_close)||DDAY(t.deadline),dl:DDAY(t.deadline),open:DDAY(t.open_date)||DDAY(t.deadline),items:(t.items||[]).length?t.items:[['Supply of goods or services','lot',1]],scope:t.scope||'',att:['Tender conditions.pdf','Scope and specifications.pdf','Pricing schedule.xlsx'],pub:DDAY(t.created_at)}));
+  QA={};qs.forEach(q=>(QA[q.tender_code]=QA[q.tender_code]||[]).push({q:q.question,a:q.answer}));
+  const bids={};bs.forEach(b=>{const t=byCode[b.tender_code]||{};bids[b.tender_code]={_id:b.id,title:t.title||b.tender_code,u:t.bu||'ALP',st:b.status,total:+b.total||0,sub:DDAY(b.submitted_at),clar:b.clar,note:b.note||(b.status==='Sealed'&&t.open_date?'Opens '+fd(DDAY(t.open_date)):''),r:b.receipt,files:(b.files||[]).length}});
+  const old=S.me||{};
+  const notifs=[...Object.entries(bids).filter(([c,b])=>b.st==='Clarification requested').map(([c])=>'Agility asked a clarification on '+c),...Object.entries(bids).filter(([c,b])=>b.st==='Awarded').map(([c])=>'You were awarded '+c)];
+  S.me={_id:v.id,name:v.name,legal:v.legal,country:v.country,reg:v.reg,vat:v.vat,web:v.web,user:v.contact_name||p.name,email:v.contact_email,status:v.status,since:String(new Date(v.created_at).getFullYear()),qual:v.qual||[],areas:v.areas||[],requests:old.requests||[],docs:(v.docs||[]).map(d=>({n:d.n,x:d.x||null,ai:d.ai||'Verified'})),bids,intent:old.intent||{},team:old.team||[[v.contact_name||p.name,'Admin',v.contact_email]],notifs:notifs.length?notifs:['No new notifications']};
+  return v;
+}
+function wizFromVendor(v){return {name:v.name,legal:v.legal,country:v.country,reg:v.reg,vat:v.vat,web:v.web,email:v.contact_email,sel:(v.qual||[]).map(q=>({u:q.u,c:q.c})),areas:v.areas||[],docs:Object.fromEntries((v.docs||[]).map(d=>[d.n,{f:d.f||d.n,x:d.x,ai:d.ai}])),decl:v.decl||{},ubo:v.owners||[],coi:'none'}}
+async function enterVendor(){
+  const v=await loadVendor();
+  if(!v){S.view='login';S.loginErr='This account has no company registration yet. Use Register your company.';await DB.signOut();render();return}
+  if(v.status==='Qualified'||v.status==='Conditionally qualified'){S.view='portal';S.tFilter='eligible';if(!/^#(home|tenders|bids|documents|profile|team|t-|bid-)/.test(location.hash))location.hash='home';render();return}
+  S.wiz=wizFromVendor(v);S.vRejected=v.status==='Rejected'||v.status==='Not qualified';S.view='review';S.reviewStep=4;render();
+}
+async function refresh(keep){try{await loadVendor()}catch(x){toast(x.message)}render(keep)}
+async function boot(){root.innerHTML='<div style="min-height:100vh;display:grid;place-items:center;color:var(--mut)">Loading…</div>';let p=null;try{p=await DB.init()}catch(x){}
+  if(p&&p.role==='vendor'){try{await enterVendor()}catch(x){S.view='login';S.loginErr=x.message;render()}}else{S.view='login';S.loginErr=p?DB.wrongPortal(p.role,['vendor']):'';render()}}
 
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-act],[data-sel],[data-area],[data-region],[data-tf],[data-go],[data-req],[data-intent],[data-submit],[data-withdraw]');if(!el)return;const d=el.dataset;
+  const el=e.target.closest('[data-fill],[data-act],[data-sel],[data-area],[data-region],[data-tf],[data-go],[data-req],[data-intent],[data-submit],[data-withdraw]');if(!el)return;const d=el.dataset;
   if(d.sel!==undefined){readWiz();const [u,c]=d.sel.split('|');const w=S.wiz;const i=w.sel.findIndex(x=>x.u===u&&x.c===c);i>-1?w.sel.splice(i,1):w.sel.push({u,c});render(1);return}
   if(d.area!==undefined){readWiz();const w=S.wiz;const i=w.areas.indexOf(d.area);i>-1?w.areas.splice(i,1):w.areas.push(d.area);render(1);return}
   if(d.region){readWiz();const w=S.wiz;REGIONS[d.region].forEach(c=>{if(!w.areas.includes(c))w.areas.push(c)});render(1);return}
+  if(d.fill!==undefined){document.getElementById('em').value=d.fill;document.getElementById('pw').focus();return}
   if(d.tf){e.preventDefault();S.tFilter=d.tf;render(1);return}
   if(d.go){location.hash=d.go;return}
   if(d.intent){const [c,v]=d.intent.split('|');S.me.intent[c]=v;toast(v==='no'?'Agility is told you will not bid':'Intent to bid recorded');render(1);return}
-  if(d.withdraw){delete S.me.bids[d.withdraw];toast('Bid withdrawn. You can submit again before the deadline.');render();return}
-  if(d.submit){const c=d.submit;const t=TENDERS.find(x=>x.code===c);const b=S.bidDraft[c];const tot=t.items.reduce((a,it,i)=>a+(+b.p[i]||0)*it[2],0);
-    S.me.bids[c]={title:t.title,u:t.u,st:'Sealed',total:tot,sub:'2026-12-03',files:Object.keys(b.files).length,r:'SB-'+Math.random().toString(16).slice(2,10).toUpperCase(),note:'Opens '+fd(t.open)};delete S.bidDraft[c];toast('Bid sealed and submitted');render();return}
+  if(d.withdraw){const b=S.me.bids[d.withdraw];DB.q(DB.sb.from('bids').delete().eq('id',b._id)).then(()=>DB.log(S.me.name,'withdrew its bid on '+d.withdraw)).then(()=>refresh()).then(()=>toast('Bid withdrawn. You can submit again before the deadline.')).catch(x=>toast('Could not withdraw: '+x.message));return}
+  if(d.submit){const c=d.submit;const t=TENDERS.find(x=>x.code===c);const b=S.bidDraft[c];const tot=t.items.reduce((a,it,i)=>a+(+b.p[i]||0)*it[2],0);el.disabled=true;el.textContent='Sealing…';
+    const rc='SB-'+Math.random().toString(16).slice(2,10).toUpperCase();
+    DB.q(DB.sb.from('bids').insert({tender_code:c,vendor_id:S.me._id,vendor_name:S.me.name,prices:b.p,total:tot,exclusions:b.ex||null,validity:+b.val||120,files:Object.values(b.files),status:'Sealed',receipt:rc,months:12,flags:b.ex&&b.ex.trim()?['Exclusions listed: '+b.ex.trim().slice(0,80)]:[]}))
+    .then(()=>DB.log(S.me.name,'sealed a bid on '+c)).then(()=>{delete S.bidDraft[c];return refresh()}).then(()=>toast('Bid sealed and submitted')).catch(x=>{toast('Could not submit: '+x.message);el.disabled=false;el.textContent='Seal and submit'});return}
   if(d.req!==undefined){const t=TENDERS.find(x=>x.code===d.req);const me=S.me;
     openModal(`<h2>Request a change to your eligibility</h2><p class="small mut">Agility procurement reviews the request. New services or countries may need more documents.</p><form id="reqForm"><label class="f">Agility business<select id="rq_u">${Object.entries(UNITS).map(([k,u])=>`<option value="${k}" ${t&&t.u===k?'selected':''}>${u.n}</option>`).join('')}</select></label><label class="f">Service<select id="rq_c">${[...new Set(Object.values(UNITS).flatMap(u=>u.cats))].map(c=>`<option ${t&&t.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label><label class="f">Country to add (optional)<select id="rq_a"><option value="">No new country</option>${Object.values(REGIONS).flat().filter(c=>!me.areas.includes(c)).map(c=>`<option ${t&&t.country===c?'selected':''}>${c}</option>`).join('')}</select></label>${t&&t.access==='Invite only'&&!t.invited?'<p class="small" style="color:var(--warn)">This tender is invite only. A request does not add you to its shortlist, but it puts you on the list for future tenders.</p>':''}<button class="btn pri" type="submit">Send request</button></form>`);return}
   const a=d.act;
   if(a==='close'){closeModal();return}
   if(a==='menu'){document.getElementById('app').classList.toggle('nav-open');return}
-  if(a==='demoIn'){signIn();return}
-  if(a==='back'){S.mfa=false;render();return}
+    if(a==='back'){S.mfa=false;render();return}
   if(a==='forgot'){e.preventDefault();toast('Use a quick sign-in account below');return}
   if(a==='register'){S.wiz=newWiz();S.wstep=1;S.view='wiz';render();return}
-  if(a==='toLogin'){S.view='login';S.me=null;history.replaceState(null,'',location.pathname);render();return}
-  if(a==='signout'){S.view='login';S.me=null;history.replaceState(null,'',location.pathname);render();return}
+  if(a==='toLogin'){if(DB.profile){DB.signOut()}S.view='login';S.me=null;S.loginErr='';history.replaceState(null,'',location.pathname);render();return}
+  if(a==='signout'){DB.signOut().then(()=>{S.view='login';S.me=null;S.loginErr='';history.replaceState(null,'',location.pathname);render()});return}
+  if(a==='checkStatus'){el.disabled=true;el.textContent='Checking…';enterVendor().then(()=>{if(S.view==='review')toast('Still under review')}).catch(x=>toast(x.message));return}
   if(a==='lookup'){readWiz();const w=S.wiz;w.name=w.name||'Gulf Star Facility Services';w.legal='Gulf Star Facility Services Co.';w.reg=w.reg||'1010 5xx xxx';w.vat='3009 xxxx xxxx 003';w.web='gulfstar-fs.example';w.email=w.email||'tenders@gulfstar-fs.example';w.phone='+966 11 xxx 4410';w.founded='2014';w.staff='251 to 1,000';render(1);toast('Details filled from the registry (simulated)');return}
   if(a==='wNext'){readWiz();const w=S.wiz;
     if(S.wstep===1&&(!w.name||!w.reg)){toast('Add the trading name and registration number, or use Fill from registry');return}
+    if(S.wstep===1&&(!/^\S+@\S+\.\S+$/.test(w.email||'')||(w.pw||'').length<8)){toast('Add a contact email and a password of at least 8 characters');return}
     if(S.wstep===2&&!w.sel.length){toast('Pick at least one service');return}
     if(S.wstep===3&&!w.areas.length){toast('Pick at least one country');return}
     S.wstep++;render();return}
@@ -601,18 +632,26 @@ document.addEventListener('click',e=>{
   if(a==='wSubmit'){readWiz();const w=S.wiz;const miss=requiredDocs(w).filter(x=>!w.docs[x.n]).length;
     if(miss){toast(`${miss} document${miss===1?' is':'s are'} missing. Go back to step 4`);return}
     if(!['coc','abc','san','hse','dp'].every(k=>w.decl[k])){toast('Accept all declarations to submit');return}
-    S.view='review';S.reviewStep=1;render();[2,3,4].forEach((s,i)=>setTimeout(()=>{if(S.view==='review'){S.reviewStep=s;render(1)}},900*(i+1)));return}
-  if(a==='approve'){const w=S.wiz;S.tFilter='eligible';S.me={name:w.name,legal:w.legal,country:w.country,reg:w.reg,vat:w.vat,web:w.web,user:'New user',email:w.email,status:'Qualified',since:'2026',qual:w.sel.map(s=>({u:s.u,c:s.c,st:'Qualified'})),areas:w.areas.slice(),requests:[],docs:requiredDocs(w).map(x=>({n:x.n,x:w.docs[x.n].x||null,ai:'Verified'})),bids:{},intent:{},team:[['New user','Admin',w.email||'–']],notifs:['Welcome. You are qualified for '+w.sel.length+' service(s).']};S.view='portal';location.hash='home';render();toast('Pre-qualified. Your portal is open.');return}
+    const btn=el;btn.disabled=true;btn.textContent='Submitting…';
+    (async()=>{
+      await DB.signUp(w.email,w.pw,{role:'vendor',name:w.cname||w.name,title:'Contact, '+w.name});
+      const row={name:w.name,legal:w.legal||w.name,country:w.country,reg:w.reg,vat:w.vat,web:w.web,phone:w.phone,contact_email:w.email.trim().toLowerCase(),contact_name:w.cname||null,status:'In review',cat:(w.sel[0]||{}).c||null,risk:'Not screened',doc_state:'Valid',qual:w.sel.map(s=>({u:s.u,c:s.c,st:'In review'})),areas:w.areas,docs:requiredDocs(w).map(x=>({n:x.n,x:(w.docs[x.n]||{}).x||null,ai:(w.docs[x.n]||{}).ai||'Verified',f:(w.docs[x.n]||{}).f||null})),owners:w.ubo,decl:w.decl};
+      const ins=await DB.q(DB.sb.from('vendors').insert(row).select('id'));
+      await DB.q(DB.sb.from('profiles').update({vendor_id:ins[0].id}).eq('id',DB.user.id));DB.profile.vendor_id=ins[0].id;
+      await DB.log(w.name,'registered as a vendor and is waiting for pre-qualification');
+      delete w.pw;S.vRejected=false;S.view='review';S.reviewStep=1;render();[2,3,4].forEach((s,i)=>setTimeout(()=>{if(S.view==='review'){S.reviewStep=s;render(1)}},900*(i+1)));
+    })().catch(x=>{toast(x.message);btn.disabled=false;btn.textContent='Submit for pre-qualification'});return}
   if(a==='notifs'){openModal(`<h2>Notifications</h2><div class="list" style="margin-top:10px">${S.me.notifs.map(n=>`<div class="li"><div class="grow"><div class="t1" style="font-weight:600">${esc(n)}</div></div></div>`).join('')}</div>`);return}
   if(a==='saveBid'){toast('Draft saved');return}
-  if(a==='award'){openModal(`<h2>Award letter</h2><p class="small mut">ALP-RUH-004 · BMS upgrade, Riyadh park</p><div class="receipt">Agility Logistics Parks awards the contract to Al Noor MEP Contracting for $640,000 excluding VAT, under the tender conditions and your bid of 12 Aug 2026. Contract signed 2 Oct 2026. Purchase order PO-ALP-118204.</div>`);return}
+  if(a==='award'){const c=d.code;const b=S.me.bids[c]||{};openModal(`<h2>Award letter</h2><p class="small mut">${esc(c)} · ${esc(b.title||'')}</p><div class="receipt">${esc(UNITS[b.u]?UNITS[b.u].n:'Agility')} awards the contract to ${esc(S.me.name)} for ${F(b.total||0)} excluding VAT, under the tender conditions and your bid of ${fd(b.sub)}.${b.note?' '+esc(b.note):''}</div>`);return}
 });
 document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target;
-  if(f.id==='loginForm'){S.mfa=true;render();document.querySelector('[data-otp="0"]')?.focus();return}
+  if(f.id==='loginForm'){const err=document.getElementById('lerr');err.textContent='';const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Signing in…';
+    DB.signIn(document.getElementById('em').value,document.getElementById('pw').value).then(p=>{if(p.role!=='vendor'){err.innerHTML=DB.wrongPortal(p.role,['vendor']);btn.disabled=false;btn.textContent='Sign in';return}S.loginErr='';return enterVendor()}).catch(x=>{err.textContent=x.message;btn.disabled=false;btn.textContent='Sign in'});return}
   if(f.id==='mfaForm'){const code=[...document.querySelectorAll('[data-otp]')].map(i=>i.value).join('');if(!/^\d{6}$/.test(code)){toast('Enter 6 digits');return}signIn();return}
-  if(f.id==='askForm'){const q=document.getElementById('askQ').value.trim();if(!q)return;toast('Question sent. Agility answers all bidders together.');document.getElementById('askQ').value='';return}
-  if(f.id==='clarForm'){const c=f.dataset.code;const b=S.me.bids[c];b.st='Under evaluation';b.note='Clarification answered 3 Dec 2026';delete b.clar;toast('Answer sent to Agility');render(1);return}
+  if(f.id==='askForm'){const q=document.getElementById('askQ').value.trim();if(!q)return;const c=f.dataset.code;DB.q(DB.sb.from('questions').insert({tender_code:c,question:q,asked_by:S.me.name})).then(()=>DB.log(S.me.name,'asked a question on '+c)).then(()=>refresh(1)).then(()=>toast('Question sent. Agility answers all bidders together.')).catch(x=>toast('Could not send: '+x.message));return}
+  if(f.id==='clarForm'){const c=f.dataset.code;const b=S.me.bids[c];const ans=document.getElementById('clarA').value.trim();DB.q(DB.sb.from('bids').update({status:'Under evaluation',clar_answer:ans,note:'Clarification answered '+fd(DB.today())}).eq('id',b._id)).then(()=>DB.log(S.me.name,'answered the clarification on '+c)).then(()=>refresh(1)).then(()=>toast('Answer sent to Agility')).catch(x=>toast('Could not send: '+x.message));return}
   if(f.id==='reqForm'){const u=document.getElementById('rq_u').value,c=document.getElementById('rq_c').value,a=document.getElementById('rq_a').value;S.me.requests.push({u,t:`${c} with ${UNITS[u].n}${a?', and country '+a:''}`});closeModal();toast('Request sent to Agility procurement');if(S.route==='profile')render(1);return}
   if(f.id==='teamForm'){S.me.team.push([document.getElementById('tm_n').value,document.getElementById('tm_r').value,document.getElementById('tm_e').value]);toast('Invitation created');render(1);return}
 });
@@ -634,10 +673,9 @@ document.addEventListener('change',e=>{
   if(d.renew&&t.files[0]){const doc=S.me.docs[+d.renew];doc.ai='Checking';render(1);setTimeout(()=>{doc.ai='Verified';if(doc.x){const y=+doc.x.slice(0,4)+1;doc.x=y+doc.x.slice(4)}toast('New document verified');render(1)},900);return}
   if(t.id&&t.id.startsWith('w_'))readWiz();
 });
-window.addEventListener('hashchange',()=>{if(S.view==='portal')render()});
+window.addEventListener('hashchange',()=>{if(S.view==='portal')refresh()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
-if(/#(home|tenders|bids|documents|profile|team|t-|bid-)/.test(location.hash)){S.me=demoMe();S.view='portal'}
-render();
+boot();
 }
 </script>
 <script>document.addEventListener('click',function(e){var b=e.target.closest('[data-theme-toggle]');if(!b)return;var t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('agTheme',t)}catch(_){}});</script>

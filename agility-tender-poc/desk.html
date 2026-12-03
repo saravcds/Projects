@@ -245,13 +245,32 @@ input[type=range],.tog input,.matrix input{accent-color:var(--acc)}
 .corner{position:absolute;top:20px;right:20px;display:flex;gap:8px;align-items:center}
 @media(max-width:900px){.auth .form{padding-top:76px}}
 @media(max-width:760px){.vsw{display:none}}
+.gate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh}
+.gate .art{background:#111;color:#fff;padding:40px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.gate .art::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:48px 48px;pointer-events:none}
+.gate h1{position:relative;font-size:clamp(32px,3.6vw,52px);line-height:1.05;letter-spacing:-.025em;margin:0 0 12px;font-weight:600;color:#fff;text-wrap:balance}
+.gate .art p{position:relative;color:#CFCAC4;max-width:46ch;margin:0}
+.gate .rays{position:absolute;right:32px;bottom:0;display:flex;gap:12px;align-items:flex-end;pointer-events:none}
+.gate .rays i{display:block;width:22px;border-radius:12px 12px 0 0;background:linear-gradient(180deg,#FDB901,#F85400)}
+.gate .form{display:flex;align-items:center;justify-content:center;padding:76px 24px 40px;position:relative;background:var(--bg)}
+.gate .card{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:26px;width:min(460px,100%);box-shadow:var(--shadow)}
+.gate .card h2{margin:0 0 4px;font-size:26px;letter-spacing:-.01em}
+.gate .demo{display:grid;gap:8px}
+.gate .demo button{text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;color:var(--ink)}
+.gate .corner{position:absolute;top:20px;right:20px;display:flex;gap:8px;align-items:center}
+.gate .ag{position:relative}
+.gate .ag img{height:46px}
+@media(max-width:900px){.gate{grid-template-columns:minmax(0,1fr)}.gate .rays{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('agTheme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
 <script>(function(){if(!/^https?:$/.test(location.protocol)||/claude|anthropic/.test(location.hostname))return;var p=location.pathname;if(/\.html$/.test(p)){history.replaceState(null,'',p.replace(/index\.html$/,'').replace(/\.html$/,'')+location.search+location.hash)}document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var m=(a.getAttribute('href')||'').match(/^(index|desk|requests|contractor)\.html(#.*)?$/);if(!m)return;e.preventDefault();location.href=(m[1]==='index'?'/':'/'+m[1])+(m[2]||'')},true)})();</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="db.js"></script>
 </head>
 <body>
-<div class="app" id="app">
+<div id="gate" class="gate" style="display:flex;align-items:center;justify-content:center;color:var(--mut)">Loading…</div>
+<div class="app" id="app" style="display:none">
   <aside class="side" id="side">
     <a class="brand" href="index.html" style="display:block;text-decoration:none" aria-label="Agility tender portal home"><span class="ag"><img class="lg-l" src="agility-logo.png" alt="Agility"><img class="lg-d" src="agility-logo-white.png" alt="Agility"><span>Tender Desk</span></span></a>
     <nav class="nav" id="nav"></nav>
@@ -263,8 +282,8 @@ input[type=range],.tog input,.matrix input{accent-color:var(--acc)}
       <label class="search" for="q"><svg class="ico" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5"/></svg><input id="q" placeholder="Search tenders, vendors, codes"></label>
       <nav class="vsw" aria-label="Switch view"><a class="" href="requests.html">Requests</a><a class="on" href="desk.html">Tender desk</a><a class="" href="contractor.html">Contractors</a></nav>
       <span class="sp"></span>
-      <select class="role" id="role" aria-label="View as"><option value="buyer">Agility buyer</option><option value="vendor">Vendor view: Al Noor MEP</option></select>
-      <button class="btn sm tgl" data-theme-toggle aria-label="Switch light or dark mode" title="Light or dark mode"><svg class="ico moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="ico sun" viewBox="0 0 24 24"><path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg></button><button class="btn pri" id="askBtn"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><span class="lbl">Ask the desk</span></button>
+      <span class="small mut uname" id="who"></span>
+      <button class="btn sm tgl" data-theme-toggle aria-label="Switch light or dark mode" title="Light or dark mode"><svg class="ico moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="ico sun" viewBox="0 0 24 24"><path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg></button><button class="btn pri" id="askBtn"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><span class="lbl">Ask the desk</span></button><button class="btn sm ghost" id="signOut">Sign out</button>
     </header>
     <main class="page" id="view"></main>
   </div>
@@ -459,7 +478,7 @@ function triage(r){
   const t=(r.t+' '+r.cat).toLowerCase();
   let route=r.est<100000?'RFQ, 3 quotes':r.est<1000000?'RFQ + e-auction':'RFP, two-envelope';
   if(/supply|months|framework|maintenance|annual/.test(t)&&r.est>=300000)route='Framework, rate contract';
-  const pool=S.vendors.filter(v=>v.cat===r.cat&&v.st==='Qualified').length;
+  const pool=S.vendors.filter(v=>((v.qual||[]).some(q=>q.c===r.cat)||v.cat===r.cat)&&v.st==='Qualified').length;
   return {route,pool,chain:chainFor(r.est),note:pool<3?'Fewer than 3 qualified vendors: vendor discovery agent will search for more.':'Panel is large enough for a competitive tender.'};
 }
 VIEWS.requests=()=>{
@@ -477,12 +496,15 @@ VIEWS.requests=()=>{
 };
 
 const TPL={'Construction & MEP':[['Partitions and ceilings','m²',4200],['MEP fit-out','lot',1],['Fire alarm and life safety','lot',1],['Furniture supply and install','lot',1],['Testing and commissioning','lot',1]],'Ground support equipment':[['Electric belt loaders','unit',12],['Chargers (1 per 2 units)','unit',6],['Spare parts kit, 3 years','lot',1],['Operator and technician training','lot',1],['Warranty extension to 5 years','lot',1]]};
+const COUNTRIES=['Saudi Arabia','UAE','Kuwait','Qatar','Bahrain','Oman','Egypt','United Kingdom','Netherlands','Germany','Spain','Portugal','India','Australia','USA'];
+const PLACE=(bu,dept)=>{dept=dept||'';if(/Dubai/.test(dept))return ['UAE','Dubai'];if(/Heathrow|London/.test(dept))return ['United Kingdom','London'];if(/Jeddah/.test(dept))return ['Saudi Arabia','Jeddah'];if(/Riyadh/.test(dept))return ['Saudi Arabia','Riyadh'];return ({MNZ:['UAE','Dubai'],ALP:['Saudi Arabia','Riyadh'],ALL:['Kuwait','Kuwait City'],AGS:['Kuwait','Kuwait City'],GRP:['UAE','Dubai']})[bu]||['UAE','Dubai']};
 function newBuilder(r){
-  return {from:r?r.id:null,title:r?r.t:'',bu:r?r.bu:'MNZ',cat:r?r.cat:'Ground support equipment',est:r?r.est:500000,route:r?triage(r).route:'RFP',sealed:true,env:true,ar:true,scope:'',items:[],wT:40,crit:[['Experience in similar projects',30],['Method and programme',25],['HSE record',20],['Team and resources',15],['Local content (Saudization / ICV)',10]],inv:[],deadline:'2027-01-20',qa:'2027-01-06'};
+  const pl=PLACE(r?r.bu:'MNZ',r?r.dept:'');
+  return {country:pl[0],city:pl[1],rq:r?r.rq:null,rid:r?r._id:null,from:r?r.rq:null,title:r?r.t:'',bu:r?r.bu:'MNZ',cat:r?r.cat:'Ground support equipment',est:r?r.est:500000,route:r?triage(r).route:'RFP',sealed:true,env:true,ar:true,scope:'',items:[],wT:40,crit:[['Experience in similar projects',30],['Method and programme',25],['HSE record',20],['Team and resources',15],['Local content (Saudization / ICV)',10]],inv:[],deadline:'2027-01-20',qa:'2027-01-06'};
 }
 VIEWS.builder=()=>{
   const b=S.builder||(S.builder=newBuilder(null));
-  const pool=S.vendors.filter(v=>v.cat===b.cat&&v.st!=='Rejected');
+  const pool=S.vendors.filter(v=>((v.qual||[]).some(q=>q.c===b.cat)||v.cat===b.cat)&&v.st!=='Rejected');
   const chain=chainFor(b.est);
   const cats=[...new Set(S.vendors.map(v=>v.cat))];
   return `<div class="head"><div><h1>Tender builder</h1><p>Set up the tender, let the drafting agent write scope and line items, pick vendors and publish. ${b.from?`<span class="pill ai">From request ${b.from}</span>`:''}</p></div><button class="btn" data-act="resetB">Start blank</button></div>
@@ -492,7 +514,9 @@ VIEWS.builder=()=>{
     <div class="fg"><label class="f">Business unit<select id="b_bu">${Object.keys(BU).map(k=>`<option value="${k}" ${b.bu===k?'selected':''}>${BU[k].n}</option>`).join('')}</select></label>
     <label class="f">Category<select id="b_cat">${cats.map(c=>`<option ${b.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
     <label class="f">Tender route<select id="b_route">${['RFQ, 3 quotes','RFQ + e-auction','RFP','RFP, two-envelope','Framework, rate contract'].map(o=>`<option ${b.route===o?'selected':''}>${o}</option>`).join('')}</select></label>
-    <label class="f">Estimate (USD)<input id="b_est" type="number" inputmode="numeric" value="${b.est}"></label></div>
+    <label class="f">Estimate (USD)<input id="b_est" type="number" inputmode="numeric" value="${b.est}"></label>
+    <label class="f">Country<select id="b_country">${COUNTRIES.map(c=>`<option ${b.country===c?'selected':''}>${c}</option>`).join('')}</select></label>
+    <label class="f">City or site<input id="b_city" value="${esc(b.city||'')}"></label></div>
     <label class="tog"><input type="checkbox" id="b_sealed" ${b.sealed?'checked':''}>Sealed bids, opened by 2 officers after the deadline</label>
     <label class="tog"><input type="checkbox" id="b_env" ${b.env?'checked':''}>Separate technical and commercial envelopes</label>
     <label class="tog"><input type="checkbox" id="b_ar" ${b.ar?'checked':''}>Bilingual tender pack (English and Arabic)</label></div>
@@ -602,6 +626,7 @@ VIEWS.access=()=>{
   return `<div class="head"><div><h1>Roles & integrations</h1><p>Who can do what, the approval limits, and the systems the desk connects to.</p></div></div>
   <div class="panel"><h2>Permissions by role</h2><div class="sub">Changes apply to everyone with that role</div><div class="scroll"><table class="matrix"><thead><tr><th>Capability</th>${p.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${p.rows.map((r,i)=>`<tr><td>${r}</td>${p.cols.map((c,j)=>`<td><input type="checkbox" aria-label="${esc(c)}: ${esc(r)}" data-perm="${i},${j}" ${p.m[i][j]?'checked':''}></td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
   <div class="grid2"><div class="panel"><h2>Delegation of authority</h2><div class="sub">Sets the approval chain for tenders and awards</div><table><thead><tr><th>Award value up to</th><th>Approver added</th></tr></thead><tbody>${DOA.map(d=>`<tr><td class="mono">${d[0]===Infinity?'Above $10M':M(d[0])}</td><td>${d[1]}</td></tr>`).join('')}</tbody></table></div>
+  <div class="panel"><h2>Demo data</h2><div class="sub">Puts every tender, request, vendor and bid back to the starting sample. Accounts are kept.</div><button class="btn" data-act="resetDemo">Reset demo data</button></div>
   <div class="panel"><h2>Integrations</h2><div class="sub">Systems the desk connects to</div><div class="list">${[['SAP S/4HANA or Oracle Fusion','Vendor master, budgets, purchase orders','Planned'],['Microsoft Entra ID','Single sign-on for staff','Planned'],['E-signature','Contract signing','Planned'],['Sanctions and watchlist screening','Checks every new vendor and owner','Planned'],['Government registries (e.g. Saudi CR, ZATCA)','Validates registration and VAT numbers','To confirm'],['Email and Teams','Notifications and approvals','Planned']].map(x=>`<div class="li"><div class="grow"><div class="t1">${x[0]}</div><div class="t2">${x[1]}</div></div><span class="pill ${x[2]==='Planned'?'ai':'warn'}">${x[2]}</span></div>`).join('')}</div></div></div>`;
 };
 
@@ -625,12 +650,15 @@ function detail(code){
   <div class="kpis" style="margin-top:16px">${kpi('Estimate',M(t.est),'USD equivalent')}${kpi('Bids',`${t.bids}/${t.invited}`,'received / invited')}${kpi('Deadline',fd(t.deadline).replace(/ \d{4}$/,''),fd(t.deadline).slice(-4))}</div>
   <h3 style="font-size:15px">Stage</h3><div class="chain">${STAGES.map((s,j)=>`${j?'<span class="ar">→</span>':''}<span class="pill ${j<i?'ok':j===i?'pk':''}">${s}</span>`).join('')}</div>
   ${inv.length?`<h3 style="font-size:15px;margin-top:18px">Invited vendors</h3><div class="chips">${inv.map(v=>`<span class="pill">${esc(v.n)}</span>`).join('')}</div>`:''}
-  ${qa.length?`<h3 style="font-size:15px;margin-top:18px">Clarifications</h3><div class="list">${qa.map(x=>`<div class="li" style="align-items:flex-start"><div class="grow"><div class="t1">${esc(x.q)}</div><div class="t2">From ${esc(x.by)} · answers go to all bidders without the sender's name</div>${x.a?`<div class="small" style="margin-top:4px">${esc(x.a)}</div>`:''}</div><span class="pill ${x.st==='Answered'?'ok':'ai'}">${esc(x.st)}</span></div>`).join('')}</div>`:''}
+  ${qa.length?`<h3 style="font-size:15px;margin-top:18px">Clarifications</h3><div class="list">${qa.map(x=>`<div class="li" style="align-items:flex-start"><div class="grow"><div class="t1">${esc(x.q)}</div><div class="t2">From ${esc(x.by)} · answers go to all bidders without the sender's name</div>${x.a?`<div class="small" style="margin-top:4px">${esc(x.a)}</div>`:`<form class="ansForm row" data-qid="${x._id}" style="margin-top:8px;flex-wrap:nowrap"><input name="a" placeholder="Answer for all bidders" style="flex:1;background:var(--s2);border:1px solid var(--line2);border-radius:99px;padding:0 14px;height:38px;font-size:15px" required><button class="btn sm pri" type="submit">Publish</button></form>`}</div><span class="pill ${x.st==='Answered'?'ok':'ai'}">${esc(x.st)}</span></div>`).join('')}</div>`:''}
   <div class="row" style="margin-top:18px">${S.bids[code]?`<button class="btn pri" data-goeval="${code}">Open bid evaluation</button>`:''}${i<4?`<button class="btn" data-adv="${code}">Move to ${STAGES[i+1]}</button>`:''}</div>`);
 }
 function vendorModal(id){
   const v=V(id);const ds=S.docs.filter(d=>d.v===id);
-  openModal(`<button class="x" data-act="close" aria-label="Close">✕</button><h2>${esc(v.n)}</h2><div class="small mut">${esc(v.cat)} · ${esc(v.ct)}</div>
+  openModal(`<button class="x" data-act="close" aria-label="Close">✕</button><h2>${esc(v.n)}</h2><div class="small mut">${esc(v.cat)} · ${esc(v.ct||'')}${v.email?' · '+esc(v.email):''}</div>
+  ${(v.qual||[]).length?`<div class="row" style="margin-top:12px">${v.qual.map(q=>`<span class="pill ${q.st==='Qualified'?'ok':q.st==='Rejected'?'bad':'warn'}"><span class="dot" style="background:${(BU[q.u]||{}).c||'#999'}"></span>${esc((BU[q.u]||{}).n||q.u)} · ${esc(q.c)}</span>`).join('')}</div>`:''}
+  ${(v.areas||[]).length?`<div class="small mut" style="margin-top:8px">Countries: ${v.areas.map(esc).join(', ')}</div>`:''}
+  ${['In review','Conditionally qualified','New prospect'].includes(v.st)&&v._id?`<div class="row" style="margin-top:14px"><button class="btn pri" data-vapprove="${v._id}">Approve pre-qualification</button><button class="btn" data-vreject="${v._id}">Reject</button></div>`:''}
   <div class="kpis" style="margin-top:16px">${kpi('Status',`<span style="font-size:18px">${esc(v.st)}</span>`,'pre-qualification')}${kpi('Rating',v.rt??'–','on time, quality, HSE')}${kpi('Bids / wins',`${v.b}/${v.w}`,'last 24 months')}</div>
   <div class="ai-box"><h4>${ico('agents')} Vendor summary</h4><ul><li>Sanctions and watchlist screening: no match (checked 1 Dec 2026).</li><li>Risk ${v.rk.toLowerCase()}. ${v.doc==='Valid'?'All documents valid.':v.doc==='Expiring'?'A document expires soon; renewal requested.':'Document issues block new invitations.'}</li>${v.w?`<li>Won ${v.w} of ${v.b} tenders; average levelled price within 4% of the winning bid.</li>`:'<li>No awards with Agility yet.</li>'}</ul></div>
   ${ds.length?`<h3 style="font-size:15px;margin-top:18px">Documents</h3><div class="list">${ds.map(d=>{const s=docState(d);return `<div class="li"><div class="grow"><div class="t1">${esc(d.d)}</div><div class="t2">${d.x?'Expires '+fd(d.x):'Not on file'}</div></div><span class="pill ${s==='valid'?'ok':s==='soon'?'warn':'bad'}">${s==='valid'?'Valid':s==='soon'?'Due soon':s==='missing'?'Missing':'Expired'}</span></div>`}).join('')}</div>`:''}`);
@@ -642,6 +670,36 @@ modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
 let tt;function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2600)}
 const logIt=m=>S.log.unshift(['2 Dec 2026',m]);
 
+const busyGate=m=>{const g=document.getElementById('gate');g.className='gate';g.style.cssText='display:flex;align-items:center;justify-content:center;color:var(--mut)';g.innerHTML=m||'Loading…'};
+function gateHTML(err){return `<div class="art"><div class="rays" aria-hidden="true">${[70,130,96,190,150,240,180].map(x=>`<i style="height:${x}px"></i>`).join('')}</div><span class="ag"><img class="lg-d" src="agility-logo-white.png" alt="Agility" style="display:block"><span>Tender Desk</span></span><div style="position:relative"><h1>Run every Agility tender from one desk</h1><p>Requests from every company and department, tenders built with AI, sealed bids from qualified vendors, and awards approved by value.</p></div><div class="pw" style="position:relative">Powered by CDS</div></div>
+  <div class="form"><div class="corner"><nav class="vsw" aria-label="Switch view"><a href="requests.html">Requests</a><a class="on" href="desk.html">Tender desk</a><a href="contractor.html">Contractors</a></nav></div><div class="card"><h2>Sign in</h2><p class="mut small" style="margin:0 0 16px">For Agility procurement and approvers.</p>
+  <form id="loginForm"><label class="f">Work email<input id="em" type="email" autocomplete="username" required></label><label class="f">Password<input id="pw" type="password" autocomplete="current-password" required></label><div id="lerr" class="small" style="color:var(--bad);min-height:20px;margin-bottom:6px">${err||''}</div><button class="btn pri" style="width:100%" type="submit">Sign in</button></form>
+  <div class="hr"></div><div class="small mut" style="margin-bottom:8px">Demo account</div><div class="demo"><button data-fill="procurement@agility-demo.com"><span><b>Hamad Al-Sabah</b><br><span class="small mut">Group procurement manager</span></span><span class="pill pk">Procurement</span></button></div></div></div>`}
+function showGate(err){document.getElementById('app').style.display='none';const g=document.getElementById('gate');g.className='gate';g.style.cssText='';g.innerHTML=gateHTML(err)}
+const DD=s=>s?new Date(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+async function load(){
+  const [t,v,b,r,a,act,qs]=await Promise.all([DB.q(DB.sb.from('tenders').select('*').order('created_at',{ascending:false})),DB.q(DB.sb.from('vendors').select('*').order('id')),DB.q(DB.sb.from('bids').select('*')),DB.q(DB.sb.from('requests').select('*').order('created_at',{ascending:false})),DB.q(DB.sb.from('awards').select('*').order('created_at',{ascending:false})),DB.q(DB.sb.from('activity').select('*').order('at',{ascending:false}).limit(30)),DB.q(DB.sb.from('questions').select('*').order('created_at'))]);
+  S.vendors=v.map(x=>({id:'v'+x.id,_id:x.id,n:x.name,cat:x.cat||((x.qual||[])[0]||{}).c||'',ct:x.country,st:x.status,rt:x.rating,rk:x.risk||'Medium',doc:x.doc_state||'Valid',b:x.bids_count||0,w:x.wins||0,qual:x.qual||[],areas:x.areas||[],email:x.contact_email}));
+  S.docs=v.flatMap(x=>(x.docs||[]).filter(d=>d.n).map(d=>({v:'v'+x.id,d:d.n,x:d.x||null,ai:d.ai||'Verified'})));
+  const cnt={};b.forEach(x=>cnt[x.tender_code]=(cnt[x.tender_code]||0)+1);
+  S.tenders=t.map(x=>({code:x.code,title:x.title,bu:x.bu,cat:x.cat,route:x.route,cur:x.cur||'USD',est:+x.est||0,stage:x.stage,deadline:x.deadline,invited:x.invited||0,bids:cnt[x.code]||0,loc:[x.city,x.country].filter(Boolean).join(', '),request_ref:x.request_ref}));
+  S.bids={};const ev=new Set(t.filter(x=>x.stage==='Evaluating').map(x=>x.code));
+  b.filter(x=>ev.has(x.tender_code)).forEach(x=>{(S.bids[x.tender_code]=S.bids[x.tender_code]||[]).push({v:'v'+x.vendor_id,_id:x.id,orig:+x.total||0,adj:x.adj||[],tech:x.tech??75,months:x.months||12,flags:(x.flags||[]).length?x.flags:undefined,status:x.status,ans:x.clar_answer})});
+  if(!S.bids[S.evalId])S.evalId=Object.keys(S.bids)[0]||S.evalId;
+  S.requests=r.filter(x=>x.stage>=3).map(x=>({id:'r'+x.id,_id:x.id,dept:x.department,appr:((x.approvals||[])[0]||[])[0],rq:x.ref,bu:x.company,t:x.title,cat:x.category,est:+x.est||0,need:x.need_by,by:x.created_by_name,st:x.rejected?'Rejected':x.tender_code?'Converted':x.triaged?'Triaged':'New',note:x.rejected||(x.tender_code?'Tender '+x.tender_code:'')}));
+  S.awards=a.map(x=>({_id:x.id,code:x.tender_code,v:'v'+x.vendor_id,vid:x.vendor_id,val:+x.value||0,steps:Array(x.steps||0).fill(1),contract:x.contract||0,po:x.po?1:0,poNo:x.po,dev:x.dev}));
+  S.log=act.map(x=>[DD(x.at),(x.actor?x.actor+' ':'')+x.text]);
+  S.qa={};qs.forEach(x=>(S.qa[x.tender_code]=S.qa[x.tender_code]||[]).push({_id:x.id,by:x.asked_by||'Bidder',q:x.question,a:x.answer,st:x.answer?'Answered':'Waiting for answer'}));
+}
+async function act(fn,msg,go){try{await fn();await load();if(go&&location.hash!=='#'+go){location.hash=go}else{keepScroll(()=>{})}if(msg)toast(msg)}catch(x){toast('Could not save: '+x.message)}}
+const ME=()=>(DB.profile&&DB.profile.name)||'Procurement';
+async function finalizeAward(a){const t=T(a.code);
+  await DB.q(DB.sb.from('tenders').update({stage:'Awarded'}).eq('code',a.code));
+  await DB.q(DB.sb.from('bids').update({status:'Awarded'}).eq('tender_code',a.code).eq('vendor_id',a.vid));
+  await DB.q(DB.sb.from('bids').update({status:'Not successful'}).eq('tender_code',a.code).neq('vendor_id',a.vid));
+  if(t&&t.request_ref)await DB.q(DB.sb.from('requests').update({stage:5}).eq('ref',t.request_ref));}
+async function enter(p){document.getElementById('gate').style.display='none';document.getElementById('app').style.display='';document.getElementById('who').textContent=p.name;try{await load()}catch(x){toast(x.message)}render()}
+async function boot(){let p=null;try{p=await DB.init()}catch(x){}if(p&&p.role==='procurement')enter(p);else showGate(p?DB.wrongPortal(p.role,['procurement']):'')}
 function render(){
   let r=(location.hash||'').slice(1);
   if(S.role==='vendor')r='portal';
@@ -653,28 +711,30 @@ function render(){
 }
 const view=document.getElementById('view');
 function readB(){const b=S.builder;if(!b)return;const g=id=>document.getElementById(id);if(!g('b_title'))return;
-  b.title=g('b_title').value;b.bu=g('b_bu').value;b.cat=g('b_cat').value;b.route=g('b_route').value;b.est=Math.max(0,+g('b_est').value||0);b.sealed=g('b_sealed').checked;b.env=g('b_env').checked;b.ar=g('b_ar').checked;b.scope=g('b_scope').value;b.qa=g('b_qa').value;b.deadline=g('b_dl').value;b.wT=+g('b_w').value;}
+  b.title=g('b_title').value;if(g('b_country'))b.country=g('b_country').value;if(g('b_city'))b.city=g('b_city').value;b.bu=g('b_bu').value;b.cat=g('b_cat').value;b.route=g('b_route').value;b.est=Math.max(0,+g('b_est').value||0);b.sealed=g('b_sealed').checked;b.env=g('b_env').checked;b.ar=g('b_ar').checked;b.scope=g('b_scope').value;b.qa=g('b_qa').value;b.deadline=g('b_dl').value;b.wT=+g('b_w').value;}
 function keepScroll(fn){const y=window.scrollY;fn();document.getElementById('view').innerHTML=VIEWS[S.route]();nav();window.scrollTo(0,y)}
 
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-act],[data-open],[data-triage],[data-reject],[data-build],[data-tv],[data-bu],[data-vendor],[data-cf],[data-remind],[data-qa],[data-qr],[data-approve],[data-cstep],[data-po],[data-goeval],[data-adv],[data-popen],[data-rqbu]');
+  const el=e.target.closest('[data-vapprove],[data-vreject],[data-fill],[data-act],[data-open],[data-triage],[data-reject],[data-build],[data-tv],[data-bu],[data-vendor],[data-cf],[data-remind],[data-qa],[data-qr],[data-approve],[data-cstep],[data-po],[data-goeval],[data-adv],[data-popen],[data-rqbu]');
   if(!el)return;const d=el.dataset;
+  if(d.fill){document.getElementById('em').value=d.fill;document.getElementById('pw').focus();return}
+  if(d.vapprove||d.vreject){const v=S.vendors.find(x=>x._id===+(d.vapprove||d.vreject));const ok=!!d.vapprove;closeModal();act(async()=>{await DB.q(DB.sb.from('vendors').update({status:ok?'Qualified':'Rejected',risk:ok?'Low':'High',doc_state:ok?'Valid':v.doc,qual:(v.qual||[]).map(q=>({...q,st:ok?'Qualified':'Rejected'}))}).eq('id',v._id));await DB.log(ME(),`${ok?'qualified':'rejected'} ${v.n}`)},ok?`${v.n} is qualified and can now bid`:`${v.n} rejected`);return}
   if(d.rqbu){S.rqBU=d.rqbu;S.rqDept='all';keepScroll(()=>{});return}
   if(d.open){detail(d.open);return}
   if(d.vendor){vendorModal(d.vendor);return}
   if(d.goeval){S.evalId=d.goeval;closeModal();location.hash='evaluation';return}
-  if(d.adv){const t=T(d.adv);t.stage=STAGES[STAGES.indexOf(t.stage)+1];logIt(`${t.code} moved to ${t.stage}`);closeModal();toast(`${t.code} is now ${t.stage}`);render();return}
-  if(d.triage){const r=S.requests.find(x=>x.id===d.triage);el.textContent='Triaging…';el.disabled=true;setTimeout(()=>{r.st='Triaged';logIt(`Intake triage agent routed "${r.t}"`);keepScroll(()=>{});toast('Triage complete')},700);return}
-  if(d.reject){const r=S.requests.find(x=>x.id===d.reject);r.st='Rejected';r.note='Rejected by buyer on 2 Dec 2026.';keepScroll(()=>{});return}
+  if(d.adv){const t=T(d.adv);const ns=STAGES[STAGES.indexOf(t.stage)+1];closeModal();act(async()=>{await DB.q(DB.sb.from('tenders').update({stage:ns}).eq('code',t.code));if(ns==='Evaluating')await DB.q(DB.sb.from('bids').update({status:'Under evaluation'}).eq('tender_code',t.code).eq('status','Sealed'));await DB.log(ME(),`moved ${t.code} to ${ns}`)},`${t.code} is now ${ns}`);return}
+  if(d.triage){const r=S.requests.find(x=>x.id===d.triage);el.textContent='Triaging…';el.disabled=true;setTimeout(()=>act(async()=>{await DB.q(DB.sb.from('requests').update({triaged:true,buyer:ME()}).eq('id',r._id));await DB.log('Intake triage agent',`routed ${r.rq}`)},'Triage complete'),600);return}
+  if(d.reject){const r=S.requests.find(x=>x.id===d.reject);act(()=>DB.q(DB.sb.from('requests').update({rejected:'Not needed now, or covered by an existing contract. Contact '+ME()+' for details.'}).eq('id',r._id)),'Request rejected');return}
   if(d.build){const r=S.requests.find(x=>x.id===d.build);S.builder=newBuilder(r);location.hash='builder';return}
   if(d.tv){S.tView=d.tv;keepScroll(()=>{});return}
   if(d.bu){S.tBU=d.bu;keepScroll(()=>{});return}
   if(d.cf){S.cFilter=d.cf;keepScroll(()=>{});return}
   if(d.remind){S.docs[+d.remind].reminded=1;toast('Reminder sent to vendor');keepScroll(()=>{});return}
   if(d.qa||d.qr){const id=d.qa||d.qr;const q=S.queue.find(x=>x.id===id);S.queue=S.queue.filter(x=>x.id!==id);logIt(`${d.qa?'Approved':'Rejected'}: ${q.ag}, ${q.t}`);toast(d.qa?'Approved and logged':'Rejected and logged');keepScroll(()=>{});return}
-  if(d.approve){const a=S.awards[+d.approve];const who=chainFor(a.val)[a.steps.length];a.steps.push(1);logIt(`Award ${a.code} approved by ${who}`);toast(`Approved as ${who}`);keepScroll(()=>{});return}
-  if(d.cstep){const a=S.awards[+d.cstep];a.contract++;if(a.contract===2)a.dev='Contract check agent: no deviations from tender terms found.';logIt(`Contract for ${a.code}: step ${a.contract}`);keepScroll(()=>{});return}
-  if(d.po){const a=S.awards[+d.po];a.po=1;logIt(`PO for ${a.code} posted to ERP`);toast('Purchase order posted');keepScroll(()=>{});return}
+  if(d.approve){const a=S.awards[+d.approve];const ch=chainFor(a.val);const who=ch[a.steps.length];const ns=a.steps.length+1;act(async()=>{await DB.q(DB.sb.from('awards').update({steps:ns}).eq('id',a._id));if(ns>=ch.length)await finalizeAward(a);await DB.log(who,`approved the award for ${a.code}`)},ns>=ch.length?'Award fully approved. Bidders are notified.':`Approved as ${who}`);return}
+  if(d.cstep){const a=S.awards[+d.cstep];const n=a.contract+1;act(()=>DB.q(DB.sb.from('awards').update({contract:n,dev:n===2?'Contract check agent: no deviations from tender terms found.':a.dev}).eq('id',a._id)));return}
+  if(d.po){const a=S.awards[+d.po];const no='PO-'+a.code.split('-')[0]+'-'+(30000+Math.floor(Math.random()*9000));const t=T(a.code);act(async()=>{await DB.q(DB.sb.from('awards').update({po:no}).eq('id',a._id));if(t&&t.request_ref)await DB.q(DB.sb.from('requests').update({stage:6,po:no}).eq('ref',t.request_ref));await DB.log(ME(),`posted ${no} for ${a.code}`)},'Purchase order '+no+' posted');return}
   if(d.popen){S.portalOpen=d.popen;render();return}
   const act=d.act;
   if(act==='close'){closeModal();return}
@@ -683,13 +743,15 @@ document.addEventListener('click',e=>{
   if(act==='discover'){readB();const b=S.builder;const n={id:'v'+(S.vendors.length+1),n:b.cat.includes('Ground')?'Ecovolt Airside Ltd':'Meridian '+b.cat.split(' ')[0]+' Co.',cat:b.cat,ct:'UAE',st:'New prospect',rt:null,rk:'Not screened',doc:'Flagged',b:0,w:0};S.vendors.push(n);toast('Vendor discovery agent found 1 new prospect');keepScroll(()=>{});return}
   if(act==='resetB'){S.builder=newBuilder(null);keepScroll(()=>{});return}
   if(act==='saveDraft'||act==='publish'){readB();const b=S.builder;if(!b.title){toast('Add a title first');return}
-    const code=`${b.bu}-NEW-${String(S.tenders.length+1).padStart(3,'0')}`;const pub=act==='publish';
-    if(pub&&b.inv.length<3){toast('Invite at least 3 vendors');return}
-    S.tenders.unshift({code,title:b.title,bu:b.bu,cat:b.cat,route:b.route,cur:'USD',est:b.est,stage:pub?'Published':'Draft',deadline:b.deadline,invited:pub?b.inv.length:0,bids:0,loc:'—'});
-    if(b.from){const r=S.requests.find(x=>x.id===b.from);if(r){r.st='Converted';r.note='Tender '+code}}
-    logIt(`${code} ${pub?'published to '+b.inv.length+' vendors':'saved as draft'}`);S.builder=null;toast(pub?`${code} published`:`${code} saved`);location.hash='tenders';return}
+    const pub=act==='publish';if(pub&&b.inv.length<3){toast('Invite at least 3 vendors');return}
+    let n=S.tenders.length+101,code;do{code=`${b.bu}-T${n++}`}while(T(code));
+    const row={code,title:b.title,bu:b.bu,cat:b.cat,country:b.country,city:b.city,route:b.route,access:'Open to qualified vendors',invited:pub?b.inv.length:0,cur:'USD',est:b.est,stage:pub?'Published':'Draft',qa_close:b.qa,deadline:b.deadline,open_date:b.deadline,items:b.items,scope:b.scope,request_ref:b.rq||null};
+    const rid=b.rid;S.builder=null;
+    act(async()=>{await DB.q(DB.sb.from('tenders').insert(row));if(rid)await DB.q(DB.sb.from('requests').update({tender_code:code,stage:pub?4:3,buyer:ME()}).eq('id',rid));await DB.log(ME(),`${pub?'published':'saved'} ${code}${pub?' to '+row.invited+' vendors':' as draft'}`)},pub?`${code} published`:`${code} saved`,'tenders');return}
   if(act==='recommend'){const rs=rows(S.evalId);const top=rs[0];if(S.awards.some(a=>a.code===S.evalId)){toast('Already recommended');location.hash='awards';return}
-    S.awards.unshift({code:S.evalId,v:top.v,val:Math.round(top.l),steps:[],contract:0,po:0});logIt(`Award recommended on ${S.evalId}: ${V(top.v).n}`);toast('Recommendation sent for approval');location.hash='awards';return}
+    act(async()=>{await DB.q(DB.sb.from('awards').insert({tender_code:S.evalId,vendor_id:+top.v.slice(1),vendor_name:V(top.v).n,value:Math.round(top.l)}));await DB.log(ME(),`recommended ${V(top.v).n} for ${S.evalId}`)},'Recommendation sent for approval','awards');return}
+  if(act==='resetDemo'){openModal(`<button class="x" data-act="close" aria-label="Close">✕</button><h2>Reset demo data?</h2><p class="mut">Every request, tender, vendor registration and bid goes back to the starting sample. Accounts stay. This cannot be undone.</p><div class="row"><button class="btn pri" data-act="resetGo">Reset now</button><button class="btn" data-act="close">Cancel</button></div>`);return}
+  if(act==='resetGo'){closeModal();act(()=>DB.q(DB.sb.rpc('reset_demo')),'Demo data reset','overview');return}
   if(act==='round2'){const rs=rows(S.evalId);openModal(`<button class="x" data-act="close" aria-label="Close">✕</button><h2>Second round</h2><div class="small mut" style="margin-bottom:14px">Choose bidders to keep and how they improve their offer.</div>${rs.map((r,i)=>`<label class="tog"><input type="checkbox" ${i<3?'checked':''}>${esc(V(r.v).n)} <span class="mono mut">${M(r.l)}</span></label>`).join('')}<div class="hr"></div><label class="tog"><input type="radio" name="r2" checked>Best and final offer, 5 working days</label><label class="tog"><input type="radio" name="r2">Live reverse e-auction, 30 minutes</label><div class="row" style="margin-top:14px"><button class="btn pri" data-act="r2go">Send invitations</button></div>`);return}
   if(act==='r2go'){logIt(`Second round started on ${S.evalId}`);closeModal();toast('Invitations sent to selected bidders');return}
   if(act==='invite'){openModal(`<button class="x" data-act="close" aria-label="Close">✕</button><h2>Invite a vendor to register</h2><form id="invForm"><label class="f">Company name<input id="i_n" required></label><label class="f">Contact email<input id="i_e" type="email" required></label><div class="row"><button class="btn pri" type="submit">Create invitation</button></div></form>`);return}
@@ -700,8 +762,11 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('submit',e=>{
   e.preventDefault();
-  if(e.target.id==='reqForm'){const g=id=>document.getElementById(id).value;const r={id:'r'+(S.requests.length+1),bu:g('r_bu'),t:g('r_t'),cat:g('r_cat'),est:+g('r_est')||0,need:g('r_need'),by:'You',st:'New'};S.requests.unshift(r);closeModal();logIt(`New request: ${r.t}`);render();setTimeout(()=>{r.st='Triaged';logIt(`Intake triage agent routed "${r.t}"`);if(S.route==='requests')keepScroll(()=>{});toast('Triage agent finished your request')},1200);return}
-  if(e.target.id==='invForm'){const n=document.getElementById('i_n').value;S.vendors.push({id:'v'+(S.vendors.length+1),n,cat:'Construction & MEP',ct:'—',st:'In review',rt:null,rk:'Not screened',doc:'Flagged',b:0,w:0});closeModal();toast('Invitation created');render();return}
+  if(e.target.id==='loginForm'){const f=e.target;const err=document.getElementById('lerr');err.textContent='';const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Signing in…';
+    DB.signIn(document.getElementById('em').value,document.getElementById('pw').value).then(p=>{if(p.role!=='procurement'){err.innerHTML=DB.wrongPortal(p.role,['procurement']);btn.disabled=false;btn.textContent='Sign in';return}enter(p)}).catch(x=>{err.textContent=x.message;btn.disabled=false;btn.textContent='Sign in'});return}
+  if(e.target.classList.contains('ansForm')){const f=e.target;const a=f.a.value.trim();if(!a)return;closeModal();act(()=>DB.q(DB.sb.from('questions').update({answer:a}).eq('id',+f.dataset.qid)),'Answer published to all bidders');return}
+  if(e.target.id==='reqForm'){const g=id=>document.getElementById(id).value;const ref=DB.nextRef(S.requests.map(r=>r.rq),'REQ-');closeModal();act(async()=>{await DB.q(DB.sb.from('requests').insert({ref,company:g('r_bu'),department:'Logged by procurement',title:g('r_t'),category:g('r_cat'),est:+g('r_est')||0,need_by:g('r_need'),stage:3,created_by_name:ME(),approvals:[[ME(),'Procurement',DB.today()]]}));await DB.log(ME(),`logged ${ref}`)},'Request logged');return}
+  if(e.target.id==='invForm'){const n=document.getElementById('i_n').value,em=document.getElementById('i_e').value;closeModal();act(()=>DB.q(DB.sb.from('vendors').insert({name:n,contact_email:em,status:'In review',cat:'Construction & MEP',risk:'Not screened',doc_state:'Flagged'})),'Invitation created');return}
   if(e.target.id==='askForm'){const i=document.getElementById('askIn');const q=i.value.trim();if(!q)return;say(q,'u');i.value='';setTimeout(()=>say(answer(q),'b'),350)}
 });
 view.addEventListener('input',e=>{
@@ -726,7 +791,6 @@ view.addEventListener('change',e=>{
   if(t.id&&t.id.startsWith('b_'))readB();
 });
 document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter'){if(S.role==='vendor')return;location.hash==='#tenders'?render():location.hash='tenders'}});
-document.getElementById('role').addEventListener('change',e=>{if(e.target.value==='contractor'){location.href='contractor.html';return}S.role=e.target.value;S.portalOpen=null;location.hash=S.role==='vendor'?'portal':'overview';render()});
 document.getElementById('menuBtn').addEventListener('click',()=>document.getElementById('app').classList.toggle('nav-open'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();document.getElementById('drawer').classList.remove('on')}});
 
@@ -744,8 +808,9 @@ function answer(q){q=q.toLowerCase();
 }
 document.getElementById('askBtn').addEventListener('click',()=>{const d=document.getElementById('drawer');d.classList.add('on');if(!msgs.children.length)say('Hi. Ask about deadlines, bids, vendors, documents or savings.','b');document.getElementById('askIn').focus()});
 document.getElementById('askClose').addEventListener('click',()=>document.getElementById('drawer').classList.remove('on'));
-window.addEventListener('hashchange',render);
-render();
+window.addEventListener('hashchange',async()=>{if(!DB.profile)return;try{await load()}catch(x){}render()});
+document.getElementById('signOut').addEventListener('click',async()=>{await DB.signOut();history.replaceState(null,'',location.pathname);showGate('')});
+boot();
 }
 </script>
 <script>document.addEventListener('click',function(e){var b=e.target.closest('[data-theme-toggle]');if(!b)return;var t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('agTheme',t)}catch(_){}});</script>
