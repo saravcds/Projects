@@ -248,6 +248,7 @@ input[type=range],.tog input,.matrix input{accent-color:var(--acc)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('agTheme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+<script>(function(){if(!/^https?:$/.test(location.protocol)||/claude|anthropic/.test(location.hostname))return;var p=location.pathname;if(/\.html$/.test(p)){history.replaceState(null,'',p.replace(/index\.html$/,'').replace(/\.html$/,'')+location.search+location.hash)}document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var m=(a.getAttribute('href')||'').match(/^(index|requests|contractor)\.html(#.*)?$/);if(!m)return;e.preventDefault();location.href=(m[1]==='index'?'/':'/'+m[1])+(m[2]||'')},true)})();</script>
 </head>
 <body>
 <div class="app" id="app">
