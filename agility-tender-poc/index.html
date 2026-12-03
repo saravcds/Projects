@@ -110,6 +110,38 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
 @media(max-width:1000px){.doors{grid-template-columns:minmax(0,1fr)}.door{min-height:0}.sg,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.ai{grid-template-columns:minmax(0,1fr)}.bars{opacity:.55;width:70vw}}
 @media(max-width:860px){.nav{display:none}.burger{display:grid;place-items:center}.drawer.on{display:grid;gap:4px;padding:8px 0 16px}.drawer a{padding:14px 4px;border-bottom:1px solid var(--line);text-decoration:none;font-weight:500}.hd{height:76px}.hd img{height:38px}}
 @media(max-width:560px){.sg,.steps{grid-template-columns:minmax(0,1fr)}.hero{min-height:620px}.bars{opacity:.35}}
+
+/* single-screen layout */
+html,body{height:100%}
+body{display:flex;flex-direction:column;min-height:100svh}
+@media(min-width:861px) and (min-height:640px){body{overflow:hidden;height:100svh}}
+header{position:relative}
+.hd{height:80px}
+.hd img{height:42px}
+.hero{flex:1;min-height:0;display:flex;align-items:stretch}
+.hero .inner{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;gap:clamp(22px,4vh,44px);padding-top:clamp(20px,4vh,48px);padding-bottom:0}
+.copy{max-width:720px}
+.hero h1{margin:0 0 clamp(8px,1.6vh,16px)}
+.hero h2{font-size:clamp(32px,min(4.2vw,7vh),62px);max-width:17ch}
+.hero p{margin-top:clamp(12px,2vh,22px);max-width:56ch}
+.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:1080px;margin:0}
+.door{display:flex;flex-direction:column;gap:6px;min-height:0;padding:clamp(16px,2.4vh,24px);border-radius:18px;background:rgba(24,23,22,.78);border:1px solid rgba(255,255,255,.12);color:#fff;backdrop-filter:blur(8px);text-decoration:none;transition:transform .2s,border-color .2s,background .2s}
+.door:hover{transform:translateY(-3px);border-color:rgba(255,151,0,.7);background:rgba(30,28,26,.9);box-shadow:none}
+.door .who{font-size:12.5px;font-weight:600;color:#B3AEA8}
+.door b{font-size:clamp(20px,2.6vh,24px);font-weight:500;letter-spacing:-.02em}
+.door .d{font-size:14.5px;color:#D8D4CF;line-height:1.45}
+.door .go{margin-top:clamp(6px,1.4vh,12px);display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px;color:#fff}
+.door .go svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;transition:transform .2s}
+.door:hover .go svg{transform:translateX(3px)}
+.door.hl{background:var(--acc);border-color:var(--acc);color:#111}
+.door.hl .who,.door.hl .d,.door.hl .go{color:#2A1600}
+.door.hl:hover{background:#F08A00;border-color:#F08A00}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:#86817B;border-top:1px solid rgba(255,255,255,.08);padding:clamp(12px,2vh,18px) 0;margin-top:auto}
+.foot .pw img{height:11px}
+.hero .inner>.copy{margin-top:auto}
+.bars{width:min(40vw,560px)}
+@media(max-width:1100px){.bars{opacity:.45}}
+@media(max-width:860px){.doors{grid-template-columns:minmax(0,1fr)}.hero .inner{padding-top:40px}.foot{margin-top:24px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -121,86 +153,22 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
   <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
  </div><nav class="drawer" id="drawer" aria-label="Mobile"><a href="desk.html">Tender desk</a><a href="requests.html">Request portal</a><a href="contractor.html">Contractor portal</a></nav></div></header>
 
-<main>
-<div class="hero">
+<main class="hero">
   <div class="bars" aria-hidden="true"><i class="g" style="height:34%;animation-delay:0s"></i><i class="" style="height:58%;animation-delay:0.05s"></i><i class="" style="height:44%;animation-delay:0.1s"></i><i class="g" style="height:76%;animation-delay:0.15s"></i><i class="" style="height:62%;animation-delay:0.2s"></i><i class="" style="height:96%;animation-delay:0.25s"></i><i class="" style="height:70%;animation-delay:0.3s"></i><i class="g" style="height:52%;animation-delay:0.35s"></i><i class="" style="height:84%;animation-delay:0.4s"></i></div>
-  <div class="wrap">
-    <h1>Agility Tender Portal</h1>
-    <h2>Every tender across the Agility group, in one place</h2>
-    <p>Teams raise what they need, procurement runs fair and sealed tenders with AI doing the heavy reading, and qualified vendors bid online. From the first request to the signed contract.</p>
-    <div class="row"><a class="btn o" href="#start">Choose how you sign in <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a><a class="btn w" href="contractor.html">Become an Agility vendor</a></div>
+  <div class="wrap inner">
+    <div class="copy">
+      <h1>Agility Tender Portal</h1>
+      <h2>Every tender across the Agility group, in one place</h2>
+      <p>Teams raise what they need, procurement runs fair and sealed tenders with AI doing the heavy reading, and qualified vendors bid online. From the first request to the signed contract.</p>
+    </div>
+    <div class="doors" aria-label="Choose how you sign in">
+      <a class="door" href="requests.html"><span class="who">Agility employees</span><b>Request portal</b><span class="d">Raise a request, get it approved and track it to the PO.</span><span class="go">Sign in as employee <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      <a class="door hl" href="desk.html"><span class="who">Procurement and approvers</span><b>Tender desk</b><span class="d">Build tenders, level bids with AI and award by approval.</span><span class="go">Open the tender desk <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      <a class="door" href="contractor.html"><span class="who">Vendors and contractors</span><b>Contractor portal</b><span class="d">Register once, see eligible tenders and bid online.</span><span class="go">Sign in as vendor <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    </div>
+    <div class="foot"><span>Agility Tender Portal</span><span class="pw">Powered by <img src="data:image/png;base64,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" alt="CDS"></span></div>
   </div>
-</div>
-
-<section id="start"><div class="wrap">
-  <span class="eyebrow">Sign in</span>
-  <h2 class="sh">One portal, three ways in</h2>
-  <p class="lead">Pick the door that matches your role. Each one opens with the screens and permissions you need, and they all share the same tenders, documents and history.</p>
-  <div class="doors">
-    <a class="door" href="requests.html">
-      <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
-      <div class="who">For Agility employees</div><h3>Request portal</h3>
-      <p>Ask procurement for what your department needs, and follow it to the purchase order.</p>
-      <ul><li>Guided requests with AI-written specs</li><li>Budget check and department approval</li><li>Order from a framework without a tender</li></ul>
-      <div class="go"><span>→</span>Sign in as employee</div></a>
-    <a class="door dark" href="desk.html">
-      <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></div>
-      <div class="who">For procurement and approvers</div><h3>Tender desk</h3>
-      <p>Run every tender across Menzies, Agility Logistics Parks, Alliad and Group from one desk.</p>
-      <ul><li>Tender builder, sealed bids and e-auctions</li><li>AI bid levelling and weighted scoring</li><li>Approvals by delegation of authority</li></ul>
-      <div class="go"><span>→</span>Open the tender desk</div></a>
-    <a class="door" href="contractor.html">
-      <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></div>
-      <div class="who">For vendors and contractors</div><h3>Contractor portal</h3>
-      <p>Register once, get pre-qualified per service, and bid on the tenders that fit you.</p>
-      <ul><li>See only tenders you are eligible for</li><li>Price online in a sealed envelope</li><li>Track bids, clarifications and awards</li></ul>
-      <div class="go"><span>→</span>Sign in as vendor</div></a>
-  </div>
-</div></section>
-
-<section class="stats"><div class="wrap">
-  <span class="eyebrow">Built for the group</span>
-  <h2 class="sh">One way of buying, for every Agility business</h2>
-  <p class="lead">Each company keeps its own departments, budgets and approval limits, while vendors deal with a single, consistent Agility.</p>
-  <div class="sg">
-    <div class="st"><b>5</b><span>Agility businesses on one platform</span></div>
-    <div class="st"><b>16</b><span>Departments raising requests</span></div>
-    <div class="st"><b>8</b><span>AI agents across the tender lifecycle</span></div>
-    <div class="st"><b>1</b><span>Registration for every vendor</span></div>
-  </div>
-</div></section>
-
-<section><div class="wrap">
-  <span class="eyebrow">How it works</span>
-  <h2 class="sh">From a need to a signed contract</h2>
-  <div class="steps">
-    <div class="sp"><div class="n">01</div><h4>Request</h4><p>A department describes what it needs. Its head approves it against the budget.</p><span class="bar"></span></div>
-    <div class="sp"><div class="n">02</div><h4>Tender</h4><p>Procurement builds the tender with AI and invites only qualified vendors.</p><span class="bar"></span></div>
-    <div class="sp"><div class="n">03</div><h4>Bid</h4><p>Vendors price online. Bids stay sealed until two officers open them.</p><span class="bar"></span></div>
-    <div class="sp"><div class="n">04</div><h4>Award</h4><p>Bids are levelled and scored, approved by value, and turned into a contract and PO.</p><span class="bar"></span></div>
-  </div>
-</div></section>
-
-<section class="stats"><div class="wrap ai">
-  <div><span class="eyebrow">AI with people in charge</span>
-  <h2 class="sh">Agents do the reading. People make the decisions.</h2>
-  <p class="lead">Agents draft tenders, check vendor documents, answer clarifications and level bids for missing scope. Anything that reaches a vendor or changes a price waits for a person to approve, and every step is logged.</p>
-  <div class="chips"><span>Intake triage</span><span>Tender drafting</span><span>Vendor discovery</span><span>Document checks</span><span>Clarifications</span><span>Bid analysis</span><span>Contract checks</span><span>Spend insight</span></div></div>
-  <div class="panel" aria-label="Example of the bid analysis agent">
-    <div class="q">Bid analysis agent · MEP works, Jeddah park</div>
-    <div class="rowi" style="margin-top:10px"><span>Lowest bid as submitted</span><span class="tag">Fire-fighting scope missing</span></div>
-    <div class="rowi"><span>Levelling adjustments found</span><b>7</b></div>
-    <div class="rowi"><span>Best value at 40% technical</span><span class="tag ok">Al Noor MEP</span></div>
-    <div style="margin-top:14px" class="q">Weighted score</div><div class="meter"><i style="width:94%"></i></div>
-    <div style="margin-top:16px;font-size:13px;color:#86817B">Waiting for buyer approval</div>
-  </div>
-</div></section>
 </main>
-
-<footer><div class="wrap">
-  <div class="fg"><img src="agility-logo-white.png" alt="Agility"><nav class="fl" aria-label="Footer"><a href="desk.html">Tender desk</a><a href="requests.html">Request portal</a><a href="contractor.html">Contractor portal</a></nav></div>
-  <div class="fb"><span>Agility Tender Portal</span><span class="pw">Powered by <img src="data:image/png;base64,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" alt="CDS"></span></div>
-</div></footer>
 <script>
 {
 const h=document.getElementById('hdr');addEventListener('scroll',()=>h.classList.toggle('sc',scrollY>10),{passive:true});
