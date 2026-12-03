@@ -36,7 +36,7 @@ a{color:inherit}
 .main{display:flex;flex-direction:column;min-height:100vh}
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:12px max(24px,3vw);background:rgba(7,7,13,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .menu{display:none}
-.search{flex:1;max-width:420px;display:flex;align-items:center;gap:8px;background:var(--s2);border:1px solid var(--line);border-radius:99px;padding:0 14px;height:40px;color:var(--mut)}
+.search{flex:1;max-width:300px;display:flex;align-items:center;gap:8px;background:var(--s2);border:1px solid var(--line);border-radius:99px;padding:0 14px;height:40px;color:var(--mut)}
 .search input{flex:1;background:none;border:0;outline:0;font-size:15px;color:var(--ink)}
 .top .sp{flex:1}
 select.role{background:var(--s2);border:1px solid var(--line2);border-radius:99px;height:40px;padding:0 12px;font-size:14px}
@@ -238,6 +238,13 @@ input[type=range],.tog input,.matrix input{accent-color:var(--acc)}
 .kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
 .nav a:focus-visible{outline-offset:-2px}
 :root[data-theme=dark] .side{border-right:1px solid rgba(255,255,255,.06)}
+.vsw{display:inline-flex;background:var(--s3);border-radius:99px;padding:3px;gap:2px}
+.vsw a{padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600;color:var(--mut);text-decoration:none;white-space:nowrap}
+.vsw a:hover{color:var(--ink)}
+.vsw a.on{background:var(--s1);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.corner{position:absolute;top:20px;right:20px;display:flex;gap:8px;align-items:center}
+@media(max-width:900px){.auth .form{padding-top:76px}}
+@media(max-width:760px){.vsw{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('agTheme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
@@ -247,14 +254,15 @@ input[type=range],.tog input,.matrix input{accent-color:var(--acc)}
   <aside class="side" id="side">
     <div class="brand"><span class="ag"><img class="lg-l" src="agility-logo.png" alt="Agility"><img class="lg-d" src="agility-logo-white.png" alt="Agility"><span>Tender Desk</span></span></div>
     <nav class="nav" id="nav"></nav>
-    <div class="sidefoot"><a href="contractor.html" class="sflink">Contractor portal ↗</a><div class="pw">Powered by <img src="data:image/png;base64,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" alt="CDS"></div></div>
+    <div class="sidefoot"><div class="pw">Powered by <img src="data:image/png;base64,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" alt="CDS"></div></div>
   </aside>
   <div class="main">
     <header class="top">
       <button class="btn sm menu" id="menuBtn" aria-label="Open menu"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <label class="search" for="q"><svg class="ico" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5"/></svg><input id="q" placeholder="Search tenders, vendors, codes"></label>
+      <nav class="vsw" aria-label="Switch view"><a class="" href="requests.html">Requests</a><a class="on" href="index.html">Tender desk</a><a class="" href="contractor.html">Contractors</a></nav>
       <span class="sp"></span>
-      <select class="role" id="role" aria-label="View as"><option value="buyer">Agility buyer</option><option value="vendor">Vendor view: Al Noor MEP</option><option value="contractor">Contractor portal (full) ↗</option></select>
+      <select class="role" id="role" aria-label="View as"><option value="buyer">Agility buyer</option><option value="vendor">Vendor view: Al Noor MEP</option></select>
       <button class="btn sm tgl" data-theme-toggle aria-label="Switch light or dark mode" title="Light or dark mode"><svg class="ico moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="ico sun" viewBox="0 0 24 24"><path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg></button><button class="btn pri" id="askBtn"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><span class="lbl">Ask the desk</span></button>
     </header>
     <main class="page" id="view"></main>
@@ -288,7 +296,7 @@ const DOA=[[250000,'BU procurement manager'],[2000000,'BU CFO'],[10000000,'BU CE
 const chainFor=v=>{const c=[];for(const [lim,who] of DOA){c.push(who);if(v<lim)break}return c};
 
 const S={
- route:'overview',role:'buyer',evalId:'ALP-JED-014',wT:40,tView:'board',tBU:'all',vSearch:'',vCat:'all',cFilter:'all',builder:null,portalOpen:null,
+ route:'overview',rqBU:'all',rqDept:'all',role:'buyer',evalId:'ALP-JED-014',wT:40,tView:'board',tBU:'all',vSearch:'',vCat:'all',cFilter:'all',builder:null,portalOpen:null,
  tenders:[
   {code:'ALP-JED-014',title:'MEP works, Jeddah logistics park phase 1',bu:'ALP',cat:'Construction & MEP',route:'RFP, two-envelope',cur:'SAR',est:18400000,stage:'Evaluating',deadline:'2026-11-24',invited:7,bids:5,loc:'Jeddah, KSA'},
   {code:'MNZ-UNI-040',title:'Uniforms & PPE supply, Europe & Middle East (3 years)',bu:'MNZ',cat:'Uniforms & PPE',route:'RFP',cur:'USD',est:2400000,stage:'Evaluating',deadline:'2026-11-27',invited:6,bids:4,loc:'Multi-country'},
@@ -354,12 +362,14 @@ const S={
   {v:'v18',d:'Commercial registration',x:'2026-09-10',ai:'Verified'}
  ],
  requests:[
-  {id:'r1',bu:'MNZ',t:'Replace 12 diesel belt loaders with electric, Dubai',cat:'Ground support equipment',est:1500000,need:'2027-04-01',by:'Station manager, DXB',st:'New'},
-  {id:'r2',bu:'ALP',t:'Fit-out of tenant office block, Jeddah park',cat:'Construction & MEP',est:2800000,need:'2027-05-15',by:'Development lead, Jeddah',st:'Triaged'},
-  {id:'r3',bu:'GRP',t:'AI contract review tool licence',cat:'IT services',est:180000,need:'2027-02-01',by:'Group legal',st:'New'},
-  {id:'r4',bu:'ALL',t:'Ready-mix concrete supply, Kuwait (12 months)',cat:'Steel & materials',est:950000,need:'2027-01-15',by:'Projects director, Alliad',st:'Triaged'},
-  {id:'r5',bu:'AGS',t:'Armoured vehicle maintenance',cat:'Maintenance services',est:400000,need:'2027-03-01',by:'Fleet manager',st:'Rejected',note:'Already covered by framework AGS-FW-002. Call-off raised instead.'},
-  {id:'r6',bu:'ALP',t:'Rooftop solar PV, Dammam park',cat:'Energy & solar',est:4500000,need:'2027-06-01',by:'Sustainability lead',st:'Converted',note:'Tender ALP-DAM-003'}
+  {id:'r1',dept:'Dubai station · Ground operations',appr:'Layla Haddad',rq:'REQ-1051',bu:'MNZ',t:'Replace 12 diesel belt loaders with electric, Dubai',cat:'Ground support equipment',est:1500000,need:'2027-04-01',by:'Station manager, DXB',st:'New'},
+  {id:'r2',dept:'Development & projects',appr:'Nadia Rahman',rq:'REQ-1044',bu:'ALP',t:'Fit-out of tenant office block, Jeddah park',cat:'Construction & MEP',est:2800000,need:'2027-05-15',by:'Development lead, Jeddah',st:'Triaged'},
+  {id:'r3',dept:'Group legal',appr:'Dana Kassem',rq:'REQ-1057',bu:'GRP',t:'AI contract review tool licence',cat:'IT services',est:180000,need:'2027-02-01',by:'Group legal',st:'New'},
+  {id:'r4',dept:'Projects',appr:'Tariq Aziz',rq:'REQ-1041',bu:'ALL',t:'Ready-mix concrete supply, Kuwait (12 months)',cat:'Steel & materials',est:950000,need:'2027-01-15',by:'Projects director, Alliad',st:'Triaged'},
+  {id:'r5',dept:'Fleet operations',appr:'David Moore',rq:'REQ-1036',bu:'AGS',t:'Armoured vehicle maintenance',cat:'Maintenance services',est:400000,need:'2027-03-01',by:'Fleet manager',st:'Rejected',note:'Already covered by framework AGS-FW-002. Call-off raised instead.'},
+  {id:'r7',dept:'Jeddah park · Facilities',appr:'Sara Khalil',rq:'REQ-1053',bu:'ALP',t:'HVAC maintenance, Jeddah park (2 years)',cat:'Construction & MEP',est:1200000,need:'2027-01-15',by:'Khalid Noor, facilities engineer',st:'Converted',note:'Tender ALP-JED-016'},
+  {id:'r8',dept:'Group IT',appr:'Rohan Mehta',rq:'REQ-1047',bu:'GRP',t:'Cloud data platform and managed services',cat:'IT services',est:1100000,need:'2027-03-01',by:'Rohan Mehta, Group IT manager',st:'Converted',note:'Tender GRP-IT-017 (draft)'},
+  {id:'r6',dept:'Sustainability',appr:'Hana Saleh',rq:'REQ-1029',bu:'ALP',t:'Rooftop solar PV, Dammam park',cat:'Energy & solar',est:4500000,need:'2027-06-01',by:'Sustainability lead',st:'Converted',note:'Tender ALP-DAM-003'}
  ],
  awards:[
   {code:'ALL-KWT-005',v:'v13',val:1430000,steps:[1,1],contract:4,po:1},
@@ -453,13 +463,16 @@ function triage(r){
 }
 VIEWS.requests=()=>{
   const card=r=>{const tr=['Triaged','Converted'].includes(r.st)?triage(r):null;const cls={New:'pk',Triaged:'ai',Converted:'ok',Rejected:'bad'}[r.st];
-   return `<div class="panel"><div class="ph"><div><div class="row">${buTag(r.bu)}<span class="pill ${cls}">${r.st}</span></div><h2 style="margin-top:10px">${esc(r.t)}</h2><div class="sub">${esc(r.by)} · needed by ${fd(r.need)} · ${esc(r.cat)}</div></div><div class="num" style="font-size:22px">${M(r.est)}</div></div>
+   return `<div class="panel"><div class="ph"><div><div class="row">${buTag(r.bu)}<span class="pill ${cls}">${r.st}</span></div><h2 style="margin-top:10px">${esc(r.t)}</h2><div class="sub">${r.dept?esc(r.dept)+' · ':''}${esc(r.by)} · needed by ${fd(r.need)} · ${esc(r.cat)}</div>${r.appr?`<div class="row small" style="margin-top:-6px;margin-bottom:10px"><span class="pill ok">Approved by ${esc(r.appr)}, department head</span><span class="mut mono">${esc(r.rq||'')} · Request portal</span></div>`:''}</div><div class="num" style="font-size:22px">${M(r.est)}</div></div>
    ${tr&&r.st==='Triaged'?`<div class="ai-box"><h4>${ico('agents')} Intake triage agent</h4><ul><li>Route: <b>${tr.route}</b></li><li>${tr.pool} qualified vendors in this category. ${tr.note}</li><li>Approval chain: ${tr.chain.join(' → ')}</li></ul></div>`:''}
    ${r.note?`<div class="small mut" style="margin-top:8px">${esc(r.note)}</div>`:''}
    <div class="row" style="margin-top:12px">${r.st==='New'?`<button class="btn sm pri" data-triage="${r.id}">Run AI triage</button><button class="btn sm" data-reject="${r.id}">Reject</button>`:''}${r.st==='Triaged'?`<button class="btn sm pri" data-build="${r.id}">Create tender from request</button><button class="btn sm" data-reject="${r.id}">Reject</button>`:''}</div></div>`};
-  return `<div class="head"><div><h1>Sourcing requests</h1><p>Business units raise a need here. The triage agent proposes the tender route, vendor pool and approval chain before a buyer picks it up.</p></div><button class="btn pri" data-act="newReq">New request</button></div>
-  <div class="chips" style="margin-bottom:14px">${['New','Triaged','Converted','Rejected'].map(s=>`<span class="pill">${s}: ${S.requests.filter(r=>r.st===s).length}</span>`).join('')}</div>
-  <div class="grid2"><div>${S.requests.filter(r=>['New','Triaged'].includes(r.st)).map(card).join('')}</div><div>${S.requests.filter(r=>!['New','Triaged'].includes(r.st)).map(card).join('')}</div></div>`;
+  const RL=S.requests.filter(r=>(S.rqBU==='all'||r.bu===S.rqBU)&&(S.rqDept==='all'||r.dept===S.rqDept));
+  const depts=[...new Set(S.requests.filter(r=>S.rqBU==='all'||r.bu===S.rqBU).map(r=>r.dept).filter(Boolean))];
+  return `<div class="head"><div><h1>Sourcing requests</h1><p>Approved requests from every Agility company and department arrive here from the Request portal. The triage agent proposes the tender route, vendor pool and approval chain before a buyer picks one up.</p></div><div class="row"><a class="btn" href="requests.html">Open Request portal ↗</a><button class="btn pri" data-act="newReq">Log a request</button></div></div>
+  <div class="row" style="margin-bottom:10px"><div class="chips"><button class="chip ${S.rqBU==='all'?'on':''}" data-rqbu="all">All companies</button>${Object.keys(BU).map(k=>`<button class="chip ${S.rqBU===k?'on':''}" data-rqbu="${k}">${BU[k].n}</button>`).join('')}</div><select class="role" id="rqDept" aria-label="Department"><option value="all">All departments</option>${depts.map(d=>`<option ${S.rqDept===d?'selected':''}>${esc(d)}</option>`).join('')}</select></div>
+  <div class="chips" style="margin-bottom:14px">${['New','Triaged','Converted','Rejected'].map(s=>`<span class="pill">${s}: ${RL.filter(r=>r.st===s).length}</span>`).join('')}</div>
+  <div class="grid2"><div>${RL.filter(r=>['New','Triaged'].includes(r.st)).map(card).join('')||'<div class="empty">No open requests for this filter.</div>'}</div><div>${RL.filter(r=>!['New','Triaged'].includes(r.st)).map(card).join('')}</div></div>`;
 };
 
 const TPL={'Construction & MEP':[['Partitions and ceilings','m²',4200],['MEP fit-out','lot',1],['Fire alarm and life safety','lot',1],['Furniture supply and install','lot',1],['Testing and commissioning','lot',1]],'Ground support equipment':[['Electric belt loaders','unit',12],['Chargers (1 per 2 units)','unit',6],['Spare parts kit, 3 years','lot',1],['Operator and technician training','lot',1],['Warranty extension to 5 years','lot',1]]};
@@ -643,8 +656,9 @@ function readB(){const b=S.builder;if(!b)return;const g=id=>document.getElementB
 function keepScroll(fn){const y=window.scrollY;fn();document.getElementById('view').innerHTML=VIEWS[S.route]();nav();window.scrollTo(0,y)}
 
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-act],[data-open],[data-triage],[data-reject],[data-build],[data-tv],[data-bu],[data-vendor],[data-cf],[data-remind],[data-qa],[data-qr],[data-approve],[data-cstep],[data-po],[data-goeval],[data-adv],[data-popen]');
+  const el=e.target.closest('[data-act],[data-open],[data-triage],[data-reject],[data-build],[data-tv],[data-bu],[data-vendor],[data-cf],[data-remind],[data-qa],[data-qr],[data-approve],[data-cstep],[data-po],[data-goeval],[data-adv],[data-popen],[data-rqbu]');
   if(!el)return;const d=el.dataset;
+  if(d.rqbu){S.rqBU=d.rqbu;S.rqDept='all';keepScroll(()=>{});return}
   if(d.open){detail(d.open);return}
   if(d.vendor){vendorModal(d.vendor);return}
   if(d.goeval){S.evalId=d.goeval;closeModal();location.hash='evaluation';return}
@@ -699,6 +713,7 @@ view.addEventListener('input',e=>{
 });
 view.addEventListener('change',e=>{
   const t=e.target;
+  if(t.id==='rqDept'){S.rqDept=t.value;keepScroll(()=>{});return}
   if(t.id==='evalSel'){S.evalId=t.value;keepScroll(()=>{});return}
   if(t.id==='ew'){S.wT=+t.value;keepScroll(()=>{});document.getElementById('ew')?.focus();toast('Ranking updated');return}
   if(t.id==='vc'){S.vCat=t.value;keepScroll(()=>{});return}
