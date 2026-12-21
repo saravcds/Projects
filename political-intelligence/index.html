@@ -98,8 +98,9 @@ th{font-weight:600;color:var(--mute);font-size:14px}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 <section id="rolls" class="band"><div class="wrap">
-  <h2 class="lead" id="rollLead">Pilot seat: booth-level roll changes after the 2026 revision</h2>
+  <h2 class="lead" id="rollLead">Jubilee Hills pilot: booth-level roll changes after the 2026 revision</h2>
   <p class="sub">Each tile is one polling booth. Choose a measure to colour the map, then click a booth. Outputs stay at booth level; no individual voter is shown.</p>
+  <p class="real" style="margin:0 0 18px">Real figure: the 2026 roll revision removed 1,79,510 entries in Jubilee Hills, the most of any Hyderabad seat (<a href="https://www.siasat.com/list-of-deleted-voters-in-telangana-out-hyderabad-tops-3529592/amp/">Siasat</a>). Areas are the constituency’s six GHMC divisions (<a href="https://www.deccanchronicle.com/southern-states/telangana/flooding-mosquito-menace-top-issues-in-jubilee-hills-1909471">Deccan Chronicle</a>). Every booth figure below is sample data.</p>
   <div class="stats" id="rollStats"></div>
   <div class="grid2">
     <div>
@@ -117,7 +118,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
       </div>
       <div class="heat" id="heat"></div>
       <div class="legend"><span id="lgLo">Low</span><i id="lgBar"></i><span id="lgHi">High</span></div>
-      <p class="note">Sample data for one pilot seat (240 booths). Live version parses the Telangana CEO roll PDFs with Telugu and English text recognition.</p>
+      <p class="note">Sample data: 240 illustrative booths, not the real polling-station list. Live version parses the Telangana CEO roll PDFs with Telugu and English text recognition.</p>
     </div>
     <div style="display:grid;gap:18px;align-content:start">
       <div class="panel" id="boothDetail"></div>
@@ -155,7 +156,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
     <div>
       <svg class="chart" id="sentChart" role="img" aria-label="Weekly net sentiment line chart"></svg>
       <div class="keys" id="sentKeys"></div>
-      <p class="note">Sample data. Rival names are placeholders.</p>
+      <p class="note">Sample data. Party lines are illustrative; the live version tracks named rivals from real posts.</p>
     </div>
     <div class="panel">
       <h3>Top issues this week</h3>
@@ -187,6 +188,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
   <h2 class="lead">Weekly briefing: rivals and party priorities</h2>
   <p class="sub">An AI agent reads news, Assembly records and public posts, drafts the brief, and links every claim to its source. An analyst approves before it reaches her.</p>
   <div class="cards" id="rivals"></div>
+  <p class="note">Rival facts are real, from news reports of ECI results (secondary sources).</p>
   <div class="brief">
     <h3>Draft talking points for the week (AI draft, analyst review pending)</h3>
     <ol id="talk"></ol>
@@ -220,7 +222,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
 
 /* ---------- Voter rolls ---------- */
-const areas=['Area A','Area B','Area C','Area D','Area E','Area F'];
+const areas=['Shaikpet','Yousufguda','Vengal Rao Nagar','Rahmath Nagar','Borabanda','Erragadda'];
 $('area').innerHTML+=areas.map(a=>`<option value="${a}">${a}</option>`).join('');
 const booths=Array.from({length:240},(_,i)=>{const a=areas[Math.floor(i/40)];const ab=[.9,1.4,.7,1.2,1,.8][Math.floor(i/40)];
  const roll=Math.round(900+rnd()*700);const del=Math.min(70,Math.round((25+rnd()*30)*ab));
@@ -249,7 +251,7 @@ drawRolls();
 
 /* ---------- Sentiment ---------- */
 const langs=['All languages','Telugu','English','Urdu','Hindi'];let lang=0;
-const series=[{n:'Keerthi Reddy',c:'var(--saf)',b:4,s:1.1},{n:'Rival A (Congress)',c:'var(--teal)',b:2,s:-.4},{n:'Rival B (BRS)',c:'var(--mute)',b:-3,s:.2}];
+const series=[{n:'Keerthi Reddy',c:'var(--saf)',b:4,s:1.1},{n:'Congress (sample)',c:'var(--teal)',b:2,s:-.4},{n:'BRS (sample)',c:'var(--mute)',b:-3,s:.2}];
 const wk=Array.from({length:12},(_,i)=>`W${i+1}`);
 const data=langs.map((_,li)=>series.map(s=>wk.map((_,i)=>Math.round(s.b+s.s*i+(rnd()-.5)*8+li*(s.b>0?1:-1)))));
 $('langChips').innerHTML=langs.map((l,i)=>`<button type="button" class="chip" data-i="${i}" aria-pressed="${i===0}">${l}</button>`).join('');
@@ -272,16 +274,16 @@ function drawSent(){
 const sro=new ResizeObserver(drawSent);sro.observe(svg);
 const issues=[['Water supply',38,12,70,18],['Roads and potholes',24,10,62,28],['Drainage and flooding',19,8,66,26],['Women\u2019s safety',14,22,41,37],['Jobs and skilling',12,30,35,35],['Voter list errors',9,15,55,30]];
 $('issues').innerHTML=issues.map(([n,v,p,ng,nu])=>`<div class="issue"><span>${n}</span><span class="t"><span class="pos" style="width:${p}%"></span><span class="neg" style="width:${ng}%"></span><span class="neu" style="width:${nu}%"></span></span><b>${v}%</b></div>`).join('')+'<p class="note">Bar = sentiment mix; figure = share of all issue mentions. Sample data.</p>';
-const posts=[['neg','Tankers came only twice this week in our colony. Who is answering for this?','Telugu · Facebook comment · Area B · Water supply'],['pos','Free health camp near the market was well run, my mother got her check-up.','English · X post · Area D · Health'],['neg','Drain overflowed again after the rain, same street as last year.','Hindi · YouTube comment · Area A · Drainage'],['neu','Does anyone know where to check if my name is still on the voter list?','Urdu · WhatsApp public group · Area C · Voter list']];
+const posts=[['neg','Drain overflowed again after the rain, same street as last year.','Telugu · Facebook comment · Borabanda · Drainage and flooding'],['pos','Free health camp near the market was well run, my mother got her check-up.','English · X post · Rahmath Nagar · Health'],['neg','Open nala near our lane, mosquitoes every evening.','Hindi · YouTube comment · Shaikpet · Sanitation'],['neu','Does anyone know where to check if my name is still on the voter list?','Urdu · WhatsApp public group · Erragadda · Voter list']];
 $('posts').innerHTML=posts.map(([c,t,m])=>`<div class="post ${c}">${t}<small>${m}</small></div>`).join('');
 
 /* ---------- Dossier ---------- */
 const rivals=[
- {n:'Rival A',w:'Congress · sitting MLA (placeholder)',p:[['Promised: new water pipeline by mid-2027','a','In progress'],['Promised: 500 housing units','r','Not started'],['Assembly attendance this session','g','92%']],x:'Raised road widening twice in the Assembly; no questions on drainage.'},
- {n:'Rival B',w:'BRS · former MLA family (placeholder)',p:[['Campaign line: voter-list fraud','a','Active'],['Door-to-door verification drive','g','Started'],['Social reach, last 4 weeks','r','Down 12%']],x:'Focus on voter-list complaints and Congress failures; weak on new issues.'},
- {n:'Party rival',w:'BJP · district office-bearer (placeholder)',p:[['Seeking same Assembly ticket','r','Yes'],['Corporation poll candidates proposed','a','6 wards'],['Media mentions, last 4 weeks','g','14']],x:'Strong with district cadre; limited reach with women\u2019s groups.'}];
-$('rivals').innerHTML=rivals.map(r=>`<article class="card"><h3>${r.n}</h3><p class="who">${r.w}</p><table><tbody>${r.p.map(([a,c,b])=>`<tr><td>${a}</td><td class="n"><span class="pill ${c}">${b}</span></td></tr>`).join('')}</tbody></table><p style="font-size:15px;margin:10px 0 0">${r.x}</p></article>`).join('')+'';
-const talk=['Lead with water: tanker delays are the top complaint in Areas A and B this week; announce a public tanker-tracking sheet.','Run a voter-list help camp in the six highest-deletion booths before the corporation poll notice.','Back the state president\u2019s winter-session push on Hyderabad water, with local numbers from our complaint map.','Avoid personal attacks on Rival A online; respond on record only with sourced facts.'];
+ {n:'V. Naveen Yadav',w:'Congress · sitting MLA, Jubilee Hills',p:[['Won Nov 2025 by-election','98,988 votes'],['Winning margin','24,729'],['Backed by','AIMIM']],x:'Live tracking: Assembly questions and attendance, promises made in the by-election, public statements.',src:'https://www.deccanchronicle.com/southern-states/telangana/jubilee-hills-bypoll-results-live-updates-1916997/buzz-page-number-3'},
+ {n:'Maganti Sunitha',w:'BRS · runner-up, Nov 2025 by-election',p:[['Votes, Nov 2025','74,259'],['Party campaign line','Voter-list fraud'],['High Court plea on voter list','Disposed, Oct 2025']],x:'Live tracking: BRS campaign themes, voter-list complaints, social reach.',src:'https://www.freepressjournal.in/amp/india/in-jubilee-hills-bypoll-congress-candidate-naveen-yadav-secures-a-decisive-victory-over-brs-nominee-maganti-sunitha-with-more-than-24000-votes'},
+ {n:'Lankala Deepak Reddy',w:'BJP · Hyderabad Central district president',p:[['Votes, 2023 Assembly','25,866 (14.1%)'],['Votes, Nov 2025 by-election','17,061, deposit lost'],['Ticket claim','Contested 2023 and 2025']],x:'Live tracking: ticket positioning, corporation-poll candidates he backs, media mentions.',src:'https://deccanchronicle.com/southern-states/telangana/lankala-deepak-reddy-is-bjps-pick-for-jubilee-hills-bypoll-1910279'}];
+$('rivals').innerHTML=rivals.map(r=>`<article class="card"><h3>${r.n}</h3><p class="who">${r.w}</p><table><tbody>${r.p.map(([a,b])=>`<tr><td>${a}</td><td class="n"><b>${b}</b></td></tr>`).join('')}</tbody></table><p style="font-size:15px;margin:10px 0 4px">${r.x}</p><a class="note" style="color:var(--teal)" href="${r.src}">Source</a></article>`).join('');
+const talk=['Lead with flooding and drains in Yousufguda, Borabanda and Erragadda, and open nalas in Shaikpet; announce a public complaint tracker.','Run a voter-list help camp in the six highest-deletion booths before the corporation poll notice.','Back the state president\u2019s winter-session push on Hyderabad water, with local numbers from our complaint map.','Avoid personal attacks on rivals online; respond on record only with sourced facts.'];
 $('talk').innerHTML=talk.map(t=>`<li>${t}</li>`).join('');
 
 /* ---------- Routing ---------- */
