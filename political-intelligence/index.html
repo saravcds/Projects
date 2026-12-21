@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Political intelligence demo</title>
-<meta name="claude:search" content="A clickable proof-of-concept dashboard for a Khairatabad by-election campaign in Hyderabad. Three tabs: a booth-level voter-roll heat map, a multilingual social sentiment tracker and a rival and party briefing dossier. White pages with navy, blue and magenta accents, like a monthly business review deck.">
+<meta name="claude:search" content="A clickable proof-of-concept dashboard for a Khairatabad by-election campaign in Hyderabad. Four tabs: a booth-level voter-roll heat map, a multilingual social sentiment tracker, a rival and party briefing dossier and a Gen Z voter impact view with a what-if calculator. White pages with navy, blue and magenta accents, like a monthly business review deck.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -56,6 +56,7 @@ nav a:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
   <a href="#rolls" id="n-rolls">Voter-roll analytics</a>
   <a href="#sentiment" id="n-sentiment">Sentiment tracking</a>
   <a href="#dossier" id="n-dossier">Rival and party dossier</a>
+  <a href="#genz" id="n-genz">Gen Z impact</a>
 </div></nav>
 
 <style>
@@ -202,6 +203,80 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
     </ul>
   </div>
 </div></section>
+
+<style>
+.agebars{display:grid;gap:10px;margin:8px 0}
+.ab{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px;color:var(--navy)}
+.ab .t{height:26px;background:var(--tint);border-radius:6px;overflow:hidden}
+.ab .f{height:100%;background:var(--blue)}
+.ab.top .f{background:var(--mag2)}
+.ab b{text-align:right;font-variant-numeric:tabular-nums}
+.calc{display:grid;gap:14px}
+.calc label{display:grid;grid-template-columns:minmax(0,1fr) 3.5em;gap:4px 10px;font-size:15px;color:var(--navy)}
+.calc input{grid-column:1/-1;width:100%;accent-color:var(--mag2);height:28px}
+.calc output{text-align:right;font-weight:700}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.cmp{margin-top:14px;display:grid;gap:8px}
+.cmp .ab .f{background:var(--mute)}
+</style>
+<section id="genz" class="band" hidden><div class="wrap">
+  <p class="eyebrow">GEN Z IMPACT</p>
+  <h2 class="lead">Gen Z decided Tamil Nadu in 2026 and can swing close seats like Khairatabad</h2>
+  <p class="sub2">Young voters now outnumber winning margins in many seats. In Hyderabad the issue is not interest but getting them back on the roll and to the booth.</p>
+  <div class="stats">
+    <div class="stat hot"><b>68%</b><span>of first-time voters backed TVK in Tamil Nadu, 2026</span></div>
+    <div class="stat"><b>21.2%</b><span>of Tamil Nadu's electorate was aged 18–29 (over 1.2 crore)</span></div>
+    <div class="stat"><b>1.37 crore</b><span>voters aged 18–29 in West Bengal, 2026</span></div>
+    <div class="stat"><b>56 seats</b><span>in Bihar 2020 won by fewer votes than first-time voters (23%)</span></div>
+  </div>
+  <p class="src">Real figures (secondary sources): <a href="https://theprint.in/opinion/beyond-binaries/gen-z-vote-can-impact-indias-electoral-future-just-look-at-tamil-nadu/3005722/">ThePrint</a>, <a href="https://www.downtoearth.org.in/governance/gen-z-enters-the-booth">Down To Earth</a>, <a href="https://theprint.in/feature/gen-z-voters-bjp-west-bengal-election/2921751/">ThePrint</a>, <a href="https://www.outlookindia.com/national/the-gen-z-effect-can-old-politics-survive-a-young-bihar">Outlook</a>.</p>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Tamil Nadu 2026: TVK vote share by age</h3>
+      <div class="agebars" id="ageBars"></div>
+      <p class="note">Source: survey figures reported by <a href="https://theprint.in/opinion/beyond-binaries/gen-z-vote-can-impact-indias-electoral-future-just-look-at-tamil-nadu/3005722/">ThePrint</a>. Young support fell with age; the youngest voters moved most.</p>
+    </div>
+    <div class="panel">
+      <h3>Telangana and Hyderabad signals</h3>
+      <div class="kv">
+        <span>New-voter applications in Telangana during the roll revision</span><span>4.40 lakh</span>
+        <span>Form-6 applications in Hyderabad (young voters and those dropped)</span><span>4,13,146</span>
+        <span>Electors aged 18–19 in Telangana (final roll 2025)</span><span>5,45,026</span>
+        <span>Jubilee Hills by-election, Nov 2025</span><span>Low first-time turnout</span>
+      </div>
+      <p class="note">Sources: <a href="https://telanganatoday.com/gen-z-leads-surge-in-voter-enrolment-4-40-lakh-new-applications-filed-in-telangana">Telangana Today</a>, <a href="https://telanganatoday.com/hyderabad-leads-telangana-in-voter-enrollment-drive">Telangana Today</a>, <a href="https://assets.thehansindia.com/telangana/telangana-now-has-33527925-voters-935445">The Hans India</a>, <a href="https://telanganatoday.com/jubilee-hills-bypoll-sees-low-turnout-from-first-time-voters">Telangana Today</a>. New applicants must also link their parents' 2002 roll details, a hurdle for renters and migrants.</p>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:22px">
+    <h3>What-if: can young voters close Khairatabad's gap?</h3>
+    <p class="note" style="margin-top:0">Fixed real inputs: 1,70,195 electors on the draft roll; in 2023 BJP trailed the runner-up by 7,264 votes and the winner by 29,274. Move the three assumptions; no Khairatabad age data has been published yet.</p>
+    <div class="grid2">
+      <div class="calc">
+        <label for="gzShare">Share of electors aged 18–29 (assumption)<output id="oShare"></output><input type="range" id="gzShare" min="10" max="30" value="20"></label>
+        <label for="gzTurn">Turnout among young voters (assumption)<output id="oTurn"></output><input type="range" id="gzTurn" min="20" max="80" value="45"></label>
+        <label for="gzWin">Her share of the young vote (assumption)<output id="oWin"></output><input type="range" id="gzWin" min="10" max="70" value="40"></label>
+        <p class="note">Default 20% is near Tamil Nadu's 21.2% statewide share. A by-election usually has lower turnout, which makes a motivated young bloc count for more.</p>
+      </div>
+      <div>
+        <div class="res" id="gzRes"></div>
+        <div class="cmp" id="gzCmp"></div>
+        <p class="note" id="gzNote"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel brief">
+    <h3>What the campaign should do</h3>
+    <ol>
+      <li>Run Form-6 help desks at colleges and in basti areas, including help with parents' 2002 roll details.</li>
+      <li>Own one or two youth issues: jobs and skilling, safety for young women, exam and recruitment delays.</li>
+      <li>Give young volunteers visible roles and let them make the short Telugu-first videos.</li>
+      <li>Send reminders and arrange transport in the final week: registration did not turn into votes in Jubilee Hills.</li>
+      <li>Track the 18–29 share in each booth (voter-roll tab, "Voters aged 18–25") and youth issues in sentiment tracking.</li>
+    </ol>
+  </div>
+</div></section>
 </main>
 
 <style>
@@ -280,11 +355,29 @@ $('rivals').innerHTML=rivals.map(r=>`<article class="card${r.h?' hot':''}"><h3>$
 const talk=['Open voter-list help desks in the highest-removal booths: 95,082 electors were marked as shifted, and many genuine voters will need to re-enrol before the final roll.','Lead on water and drainage in basti areas such as Chintal Basthi and MS Maqtha, with a public complaint tracker.','Back the state president\u2019s winter-session push on Hyderabad water with local numbers from the complaint map.','Stay out of the court case in public; be ready to move fast if the High Court clears the by-election.'];
 $('talk').innerHTML=talk.map(t=>`<li>${t}</li>`).join('');
 
+
+/* ---------- Gen Z ---------- */
+const ages=[['First-time voters',68],['Aged 20–29',59],['Aged 30–39',45]];
+$('ageBars').innerHTML=ages.map(([l,v],i)=>`<div class="ab${i===0?' top':''}"><span>${l}</span><span class="t"><span class="f" style="width:${v}%"></span></span><b>${v}%</b></div>`).join('');
+const ROLL=170195,GAP2=7264,GAP1=29274;
+const fmt=n=>Math.round(n).toLocaleString('en-IN');
+function drawGz(){
+ const sh=+$('gzShare').value,tu=+$('gzTurn').value,wi=+$('gzWin').value;
+ $('oShare').textContent=sh+'%';$('oTurn').textContent=tu+'%';$('oWin').textContent=wi+'%';
+ const young=ROLL*sh/100,cast=young*tu/100,hers=cast*wi/100;
+ $('gzRes').innerHTML=[[fmt(young),'young electors'],[fmt(cast),'young votes cast'],[fmt(hers),'young votes for her']].map(([v,l],i)=>`<div class="stat${i===2?' hot':''}"><b>${v}</b><span>${l}</span></div>`).join('');
+ const mx=Math.max(hers,GAP1);
+ $('gzCmp').innerHTML=[['Young votes for her',hers,1],['Gap to 2nd place, 2023',GAP2,0],['Gap to winner, 2023',GAP1,0]].map(([l,v,t])=>`<div class="ab${t?' top':''}"><span>${l}</span><span class="t"><span class="f" style="width:${v/mx*100}%"></span></span><b>${fmt(v/1000)}k</b></div>`).join('');
+ $('gzNote').textContent=hers>=GAP1?'On these assumptions, young votes alone exceed the 2023 gap to the winner.':hers>=GAP2?'On these assumptions, young votes alone are enough to overtake the 2023 runner-up, but not the winner.':'On these assumptions, young votes alone do not close the gap; they need to add to her base vote.';
+}
+['gzShare','gzTurn','gzWin'].forEach(id=>$(id).addEventListener('input',drawGz));drawGz();
+
 /* ---------- Routing ---------- */
-const tabs=['rolls','sentiment','dossier'];
+const tabs=['rolls','sentiment','dossier','genz'];
 function route(){const h=location.hash.slice(1);const cur=tabs.includes(h)?h:'rolls';tabs.forEach(t=>{$(t).hidden=t!==cur;const a=$('n-'+t);if(t===cur)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});if(cur==='sentiment')drawSent()}
 addEventListener('hashchange',route);route();
 }
 </script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
