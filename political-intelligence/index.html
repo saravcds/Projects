@@ -4,21 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Political intelligence demo</title>
-<meta name="claude:search" content="A clickable proof-of-concept dashboard for an Indian election campaign. Three tabs: a booth-level voter-roll heat map, a multilingual social sentiment tracker and a rival and party briefing dossier. Built with sample data as a campaign war-room demo.">
+<meta name="claude:search" content="A clickable proof-of-concept dashboard for a Khairatabad by-election campaign in Hyderabad. Three tabs: a booth-level voter-roll heat map, a multilingual social sentiment tracker and a rival and party briefing dossier. White pages with navy, blue and magenta accents, like a monthly business review deck.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#14161a,#eceef1);--mute:light-dark(#5b626b,#9aa3ad);--line:light-dark(#e2e5e9,#2a2f35);--panel:light-dark(#f4f6f8,#1a1e23);--saf:#e8770e;--teal:light-dark(#0b5d63,#4fb3b9);--red:light-dark(#c62828,#ef6a6a);--grn:light-dark(#2e7d32,#6cc070)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1629);--navy:light-dark(#14213D,#eef2fa);--ink:light-dark(#4A5876,#c3ccdd);--mute:light-dark(#6B7A93,#8f9bb3);--blue:light-dark(#1159A4,#5b9be3);--tint:light-dark(#E6F0FD,#16284a);--mag:light-dark(#C4157F,#f05cb3);--mag2:#DE1890;--pink:light-dark(#FCE8F3,#3a1630);--line:light-dark(#d9e2ef,#26355a);--card:light-dark(#ffffff,#121d36)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0}
-.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{color:var(--navy);font-weight:700;line-height:1.1;margin:0}
+.band{padding-block:clamp(20px,3vw,36px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 .scroll{overflow-x:auto}
 .note{font-size:13px;color:var(--mute)}
+.eyebrow{color:var(--mag);font-weight:700;font-size:14px;letter-spacing:.12em;margin:0 0 6px}
 button,select,input{font:inherit}
+a{color:var(--blue)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
@@ -27,24 +29,27 @@ button,select,input{font:inherit}
 <body>
 
 <style>
-header{background:var(--saf);color:#fff}
-header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
-header h1{font-size:clamp(28px,4.4vw,46px)}
-header p{margin:6px 0 0;font-size:16px;opacity:.95}
-.tag{background:#fff;color:#14161a;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;white-space:nowrap}
+header{border-bottom:4px solid var(--blue)}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(30px,4.4vw,46px)}
+header p.sub{margin:8px 0 0;font-size:16px}
+.logo{height:46px;width:auto;background:#fff;border-radius:8px;padding:4px 8px}
+.tag{display:inline-block;margin-top:10px;background:var(--pink);color:var(--mag);font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-inline:max(4vw,16px)}
 nav a{flex:none;padding:14px 16px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;min-height:48px}
-nav a[aria-current=page]{color:var(--ink);border-color:var(--saf)}
-nav a:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+nav a[aria-current=page]{color:var(--navy);border-color:var(--mag2)}
+nav a:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 </style>
 <header class="band">
   <div class="wrap">
     <div>
+      <p class="eyebrow">KHAIRATABAD BY-ELECTION</p>
       <h1>Political Intelligence</h1>
-      <p>Proof-of-concept by CDS Group · three modules for the 2027 corporation polls and 2028 Assembly election</p>
+      <p class="sub">Proof of concept by CDS Group · Assembly constituency 60, Hyderabad</p>
+      <span class="tag">Real public figures where sourced · everything else is sample data</span>
     </div>
-    <span class="tag">Sample data — illustrative only</span>
+    <img class="logo" src="cds-logo.png" alt="CDS Group">
   </div>
 </header>
 <nav aria-label="Modules"><div class="wrap">
@@ -57,75 +62,67 @@ nav a:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
 section[hidden]{display:none}
 .grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px}
 @media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
-.lead{font-size:clamp(22px,2.6vw,30px);margin-bottom:6px}
-.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
-.panel{background:var(--panel);border-radius:10px;padding:18px}
+.lead{font-size:clamp(22px,2.6vw,32px);margin-bottom:6px}
+.sub2{margin:0 0 18px;max-width:70ch}
+.panel{background:linear-gradient(170deg,var(--card),var(--tint));border:2px solid var(--blue);border-radius:18px;padding:18px;box-shadow:0 8px 22px rgba(17,89,164,.10)}
 .panel h3{font-size:18px;margin-bottom:10px}
-.bars{display:grid;gap:6px}
-.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent;background:none;color:inherit;text-align:left;min-height:44px}
-.bar:hover,.bar:focus-visible{border-color:var(--line);outline:none}
-.bar[aria-pressed=true]{border-color:var(--saf);background:var(--panel)}
-.bar .t{height:22px;border-radius:4px;background:var(--line);overflow:hidden}
-.bar .f{height:100%;background:var(--teal)}
-.bar.top .f{background:var(--saf)}
-.bar b{font-variant-numeric:tabular-nums;text-align:right}
-.sl{display:grid;gap:14px}
-.sl label{display:grid;grid-template-columns:minmax(0,1fr) 2.5em;gap:4px 10px;font-size:15px}
-.sl input{grid-column:1/-1;width:100%;accent-color:var(--saf);height:28px}
-.sl output{text-align:right;font-weight:600}
 .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:15px;margin:10px 0}
-.kv span:nth-child(even){font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
-.why{margin:10px 0 0;padding-left:18px;font-size:15px}
-.btn{background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer;font-weight:600}
-.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
-</style>
-<main>
-<style>
+.kv span:nth-child(even){font-weight:600;color:var(--navy);text-align:right;font-variant-numeric:tabular-nums}
 .ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
-.ctrl select{min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
-.heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:4px}
-.cell{aspect-ratio:1;border-radius:5px;border:0;cursor:pointer;font-size:12px;font-weight:600;color:#fff;display:grid;place-items:center;min-height:44px}
-.cell[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.ctrl select{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--navy);font-size:16px}
+.heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:4px}
+.cell{aspect-ratio:1;border-radius:6px;border:0;cursor:pointer;font-size:12px;font-weight:600;display:grid;place-items:center;min-height:44px}
+.cell[aria-pressed=true]{outline:3px solid var(--mag2);outline-offset:1px}
 .legend{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-top:10px}
 .legend i{flex:1;height:10px;border-radius:5px;max-width:240px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px}
-.stat{border-top:3px solid var(--saf);padding-top:8px}
-.stat b{display:block;font:600 clamp(24px,3vw,32px)/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
-.stat span{font-size:14px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:10px}
+.stat{background:linear-gradient(170deg,var(--card),var(--tint));border:2px solid var(--blue);border-radius:18px;padding:14px 16px}
+.stat.hot{background:linear-gradient(170deg,var(--card),var(--pink));border-color:var(--mag2)}
+.stat b{display:block;font-size:clamp(26px,3vw,34px);line-height:1.1;color:var(--blue);font-variant-numeric:tabular-nums}
+.stat.hot b{color:var(--mag)}
+.stat span{font-size:14px}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:600;color:var(--mute);font-size:14px}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
+.src{font-size:13px;color:var(--mute);margin:0 0 22px}
 </style>
+<main>
 <section id="rolls" class="band"><div class="wrap">
-  <h2 class="lead" id="rollLead">Jubilee Hills pilot: booth-level roll changes after the 2026 revision</h2>
-  <p class="sub">Each tile is one polling booth. Choose a measure to colour the map, then click a booth. Outputs stay at booth level; no individual voter is shown.</p>
-  <p class="real" style="margin:0 0 18px">Real figure: the 2026 roll revision removed 1,79,510 entries in Jubilee Hills, the most of any Hyderabad seat (<a href="https://www.siasat.com/list-of-deleted-voters-in-telangana-out-hyderabad-tops-3529592/amp/">Siasat</a>). Areas are the constituency’s six GHMC divisions (<a href="https://www.deccanchronicle.com/southern-states/telangana/flooding-mosquito-menace-top-issues-in-jubilee-hills-1909471">Deccan Chronicle</a>). Every booth figure below is sample data.</p>
-  <div class="stats" id="rollStats"></div>
+  <p class="eyebrow">VOTER-ROLL ANALYTICS</p>
+  <h2 class="lead">The 2026 roll revision removed 42% of Khairatabad's electors</h2>
+  <p class="sub2">Every party's voter data is now out of date. The first campaign to rebuild booth-level data, and help genuine voters re-enrol, starts ahead.</p>
+  <div class="stats">
+    <div class="stat"><b>2,93,667</b><span>electors before the revision</span></div>
+    <div class="stat"><b>1,70,195</b><span>on the draft roll</span></div>
+    <div class="stat hot"><b>1,23,472</b><span>names removed</span></div>
+    <div class="stat"><b>95,082</b><span>marked as permanently shifted</span></div>
+  </div>
+  <p class="src">Real figures (secondary sources): <a href="https://www.siasat.com/73-lakh-deleted-from-telangana-voter-list-hyderabad-sees-highest-3526333/">Siasat</a>, <a href="https://telanganatoday.com/khairatabad-assembly-bypoll-first-test-after-sir-exercise-in-telangana">Telangana Today</a>. Localities from the Telangana CEO polling-area list for constituency 60.</p>
   <div class="grid2">
     <div>
       <div class="ctrl">
         <label for="metric" class="note">Colour booths by</label>
         <select id="metric">
-          <option value="del">Deletions (% of 2025 roll)</option>
+          <option value="del">Removed (% of old roll)</option>
           <option value="add">New additions</option>
           <option value="young">Voters aged 18–25 (%)</option>
           <option value="women">Women voters (%)</option>
-          <option value="bjp">BJP vote share, 2024 Lok Sabha (%)</option>
+          <option value="bjp">BJP vote share, 2023 (%)</option>
         </select>
-        <label for="area" class="note">Area</label>
-        <select id="area"><option value="all">All areas</option></select>
+        <label for="area" class="note">Locality</label>
+        <select id="area"><option value="all">All localities</option></select>
       </div>
       <div class="heat" id="heat"></div>
       <div class="legend"><span id="lgLo">Low</span><i id="lgBar"></i><span id="lgHi">High</span></div>
-      <p class="note">Sample data: 240 illustrative booths, not the real polling-station list. Live version parses the Telangana CEO roll PDFs with Telugu and English text recognition.</p>
+      <p class="note">Sample data: 180 illustrative booths, not the real polling-station list. Live version parses the CEO roll PDFs with Telugu and English text recognition, and shows booth totals only.</p>
     </div>
     <div style="display:grid;gap:18px;align-content:start">
       <div class="panel" id="boothDetail"></div>
       <div class="panel">
         <h3>Re-enrolment targets</h3>
-        <p class="note" style="margin-top:0">Booths with high deletions and a strong 2024 BJP vote — first stop for volunteer re-enrolment drives.</p>
-        <div class="scroll"><table class="stack" id="targets"><thead><tr><th>Booth</th><th>Area</th><th>Deleted</th><th>BJP 2024</th></tr></thead><tbody></tbody></table></div>
+        <p class="note" style="margin-top:0">High removals and a strong BJP vote: first stops for volunteer help desks.</p>
+        <div class="scroll"><table class="stack" id="targets"><thead><tr><th>Booth</th><th>Locality</th><th>Removed</th><th>BJP 2023</th></tr></thead><tbody></tbody></table></div>
       </div>
     </div>
   </div>
@@ -138,19 +135,20 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .keys span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
 .issue{display:grid;grid-template-columns:9em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:15px;padding:5px 0}
 .issue .t{height:18px;background:var(--line);border-radius:4px;overflow:hidden;display:flex}
-.issue .pos{background:var(--grn)}.issue .neg{background:var(--red)}.issue .neu{background:var(--mute);opacity:.45}
-.issue b{text-align:right;font-variant-numeric:tabular-nums}
+.issue .pos{background:var(--blue)}.issue .neg{background:var(--mag2)}.issue .neu{background:var(--mute);opacity:.4}
+.issue b{text-align:right;color:var(--navy);font-variant-numeric:tabular-nums}
 .posts{display:grid;gap:10px}
-.post{border-left:3px solid var(--line);padding:4px 0 4px 12px;font-size:15px}
-.post.neg{border-color:var(--red)}.post.pos{border-color:var(--grn)}
+.post{border-left:3px solid var(--line);padding:4px 0 4px 12px;font-size:15px;color:var(--navy)}
+.post.neg{border-color:var(--mag2)}.post.pos{border-color:var(--blue)}
 .post small{display:block;color:var(--mute);font-size:13px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.chip{border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--navy);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
 </style>
 <section id="sentiment" class="band" hidden><div class="wrap">
+  <p class="eyebrow">SENTIMENT TRACKING</p>
   <h2 class="lead" id="sentLead">Net sentiment, last 12 weeks</h2>
-  <p class="sub">Public posts and comments in Telugu, English, Urdu and Hindi, scored by an AI model and spot-checked by an analyst. Net sentiment = positive share minus negative share.</p>
+  <p class="sub2">Public posts and comments in Telugu, English, Urdu and Hindi, scored by an AI model and spot-checked by an analyst. Net sentiment = positive share minus negative share.</p>
   <div class="chips" id="langChips"></div>
   <div class="grid2">
     <div>
@@ -161,7 +159,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
     <div class="panel">
       <h3>Top issues this week</h3>
       <div id="issues"></div>
-      <div class="keys"><span style="--c:var(--grn)">Positive</span><span style="--c:var(--red)">Negative</span><span style="--c:var(--mute)">Neutral</span></div>
+      <div class="keys"><span style="--c:var(--blue)">Positive</span><span style="--c:var(--mag2)">Negative</span><span style="--c:var(--mute)">Neutral</span></div>
     </div>
   </div>
   <div class="panel" style="margin-top:22px">
@@ -173,35 +171,35 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 
 <style>
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.card{border:1px solid var(--line);border-radius:10px;padding:16px}
-.card h3{font-size:18px}
+.card{background:linear-gradient(170deg,var(--card),var(--tint));border:2px solid var(--blue);border-radius:18px;padding:18px}
+.card.hot{background:linear-gradient(170deg,var(--card),var(--pink));border-color:var(--mag2)}
+.card h3{font-size:19px}
 .card .who{font-size:14px;color:var(--mute);margin:2px 0 10px}
-.pill{display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;background:var(--panel);font-weight:600}
-.pill.r{color:var(--red)}.pill.g{color:var(--grn)}.pill.a{color:var(--saf)}
-.brief{background:var(--panel);border-radius:10px;padding:18px;margin-top:22px}
-.brief ol{margin:8px 0 0;padding-left:20px}
+.card td b{color:var(--navy)}
+.brief{margin-top:22px}
+.brief ol{margin:8px 0 0;padding-left:20px;color:var(--navy)}
 .brief li{margin-bottom:6px}
-.real{border-left:4px solid var(--teal);padding-left:14px;margin-top:22px}
-.real a{color:var(--teal)}
+.real{border-left:4px solid var(--mag2);padding-left:14px;margin-top:22px}
+.real ul{color:var(--navy)}
 </style>
 <section id="dossier" class="band" hidden><div class="wrap">
-  <h2 class="lead">Weekly briefing: rivals and party priorities</h2>
-  <p class="sub">An AI agent reads news, Assembly records and public posts, drafts the brief, and links every claim to its source. An analyst approves before it reaches her.</p>
+  <p class="eyebrow">RIVAL AND PARTY DOSSIER</p>
+  <h2 class="lead">Who she is up against in Khairatabad</h2>
+  <p class="sub2">An AI agent reads news, court and Assembly records and public posts, drafts the weekly brief, and links every claim to its source. An analyst approves before it reaches her.</p>
   <div class="cards" id="rivals"></div>
-  <p class="note">Rival facts are real, from news reports of ECI results (secondary sources).</p>
-  <div class="brief">
+  <p class="note">Rival facts are real, from news reports and ECI results (secondary sources). BRS and K Kavitha's TRS have not named candidates.</p>
+  <div class="panel brief">
     <h3>Draft talking points for the week (AI draft, analyst review pending)</h3>
     <ol id="talk"></ol>
     <p class="note">Sample content.</p>
   </div>
   <div class="real">
-    <h3 style="font-size:18px">BJP Telangana leadership focus — real, from December 2026 news</h3>
+    <h3 style="font-size:18px">By-election status and BJP focus — real, from news</h3>
     <ul>
+      <li>The Election Commission told the High Court it will not hold the by-election until P. Vijaya Reddy's election petition is decided; the court reserved orders on a related application on 5 December 2026. <a href="https://www.siasat.com/no-khairatabad-bypoll-until-election-petition-is-decided-ec-3594374/">Siasat, 6 Dec 2026</a></li>
+      <li>BJP leaders' list of probable candidates includes Chintala Ramachandra Reddy, Chikoti Praveen, Indrasena Reddy and J Keerthy Reddy. <a href="https://telanganatoday.com/khairthabad-by-election-to-test-bjps-performance-in-hyderabad">Telangana Today, Sep 2026</a></li>
       <li>State president N. Ramchander Rao is pressing drought and Hyderabad's water shortage for the Assembly winter session from 21 December 2026. <a href="https://www.siasat.com/congress-brs-trade-personal-barbs-ignore-public-issues-bjp-chief-3603135/amp/">Siasat, 17 Dec 2026</a></li>
-      <li>Party is preparing for Legislative Council (graduates) and pending municipal polls, with election in-charge Ashish Shelar. <a href="https://telanganatoday.com/bjp-steps-up-poll-preparations-for-council-and-municipal-elections-in-telangana">Telangana Today, 19 Nov 2026</a></li>
-      <li>BJP will contest the Hyderabad corporation polls alone, with no BRS alliance. <a href="https://telanganatoday.com/bjp-to-contest-ghmc-elections-alone-says-n-ramchander-rao">Telangana Today, Aug 2026</a></li>
     </ul>
-    <p class="note">Secondary sources (news reports). This block shows how the live dossier separates sourced facts from sample content.</p>
   </div>
 </div></section>
 </main>
@@ -211,47 +209,44 @@ footer{border-top:1px solid var(--line)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:14px;color:var(--mute)}
 </style>
 <footer class="band"><div class="wrap">
-  <span>CDS Group · campaign intelligence POC · December 2026</span>
-  <span>Built to comply with the DPDP Act 2023 and Election Commission rules: aggregate outputs, consented contact data, source-linked claims.</span>
+  <span>CDS Group · Political Intelligence POC · December 2026</span>
+  <span>Built to comply with the DPDP Act 2023 and Election Commission rules: booth-level outputs, consented contact data, source-linked claims.</span>
 </div></footer>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
 
 /* ---------- Voter rolls ---------- */
-const areas=['Shaikpet','Yousufguda','Vengal Rao Nagar','Rahmath Nagar','Borabanda','Erragadda'];
+const areas=['Khairatabad','Somajiguda','MS Maqtha','Chintal Basthi','Banjara Hills','Venkateswara Colony'];
 $('area').innerHTML+=areas.map(a=>`<option value="${a}">${a}</option>`).join('');
-const booths=Array.from({length:240},(_,i)=>{const a=areas[Math.floor(i/40)];const ab=[.9,1.4,.7,1.2,1,.8][Math.floor(i/40)];
- const roll=Math.round(900+rnd()*700);const del=Math.min(70,Math.round((25+rnd()*30)*ab));
- return {id:i+1,a,roll,del,add:Math.round(20+rnd()*160),young:Math.round(8+rnd()*14),women:Math.round(44+rnd()*9),bjp:Math.round((14+rnd()*30)*(2-ab)/1.1)}});
-const M={del:{n:'Deletions',u:'%',c:['#fde3c8','#e8770e','#8a3b00']},add:{n:'New additions',u:'',c:['#d8eef0','#3a9aa0','#0b3d41']},young:{n:'Aged 18–25',u:'%',c:['#e3e7fb','#5a6fd6','#1d2a80']},women:{n:'Women',u:'%',c:['#f6dcea','#c4508e','#6a1745']},bjp:{n:'BJP 2024 share',u:'%',c:['#fde3c8','#e8770e','#8a3b00']}};
+const AB=[1,.95,1.25,1.2,.8,.85];
+const booths=Array.from({length:180},(_,i)=>{const k=Math.floor(i/30),ab=AB[k];
+ return {id:i+1,a:areas[k],roll:Math.round(1300+rnd()*700),del:Math.min(70,Math.round((30+rnd()*22)*ab)),add:Math.round(15+rnd()*120),young:Math.round(8+rnd()*14),women:Math.round(45+rnd()*8),bjp:Math.round((16+rnd()*22)*(2.1-ab))}});
+const BL=['#E6F0FD','#1159A4','#14213D'],MG=['#FCE8F3','#DE1890','#7a0c4c'];
+const M={del:{n:'Removed',u:'%',c:MG},add:{n:'New additions',u:'',c:BL},young:{n:'Aged 18–25',u:'%',c:BL},women:{n:'Women',u:'%',c:BL},bjp:{n:'BJP 2023 share',u:'%',c:MG}};
 let selB=null;
-const lerp=(a,b,t)=>Math.round(a+(b-a)*t);
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-const col=(cs,t)=>{const [x,y]=t<.5?[cs[0],cs[1]]:[cs[1],cs[2]];const u=t<.5?t*2:(t-.5)*2;const A=hex(x),B=hex(y);return `rgb(${A.map((v,i)=>lerp(v,B[i],u)).join(',')})`};
+const col=(cs,t)=>{const [x,y]=t<.5?[cs[0],cs[1]]:[cs[1],cs[2]];const u=t<.5?t*2:(t-.5)*2;const A=hex(x),B=hex(y);return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*u)).join(',')})`};
 function drawRolls(){
  const m=$('metric').value,ar=$('area').value,mm=M[m];
  const list=booths.filter(b=>ar==='all'||b.a===ar);
  const vals=booths.map(b=>b[m]);const lo=Math.min(...vals),hi=Math.max(...vals);
- $('heat').innerHTML=list.map(b=>{const t=(b[m]-lo)/(hi-lo||1);return `<button type="button" class="cell" data-id="${b.id}" aria-pressed="${b.id===selB}" aria-label="Booth ${b.id}, ${mm.n} ${b[m]}${mm.u}" style="background:${col(mm.c,t)};color:${t>.45?'#fff':'#14161a'}">${b.id}</button>`}).join('');
+ $('heat').innerHTML=list.map(b=>{const t=(b[m]-lo)/(hi-lo||1);return `<button type="button" class="cell" data-id="${b.id}" aria-pressed="${b.id===selB}" aria-label="Booth ${b.id}, ${mm.n} ${b[m]}${mm.u}" style="background:${col(mm.c,t)};color:${t>.4?'#fff':'#14213D'}">${b.id}</button>`}).join('');
  document.querySelectorAll('#heat .cell').forEach(c=>c.addEventListener('click',()=>{selB=+c.dataset.id;drawRolls()}));
  $('lgBar').style.background=`linear-gradient(90deg,${mm.c.join(',')})`;$('lgLo').textContent=lo+mm.u;$('lgHi').textContent=hi+mm.u;
- const tr=list.reduce((a,b)=>a+b.roll,0),td=list.reduce((a,b)=>a+Math.round(b.roll*b.del/100),0),ta=list.reduce((a,b)=>a+b.add,0);
- $('rollStats').innerHTML=[[list.length,'booths'],[tr.toLocaleString('en-IN'),'voters on 2025 roll'],[td.toLocaleString('en-IN'),'deleted in 2026 revision'],[ta.toLocaleString('en-IN'),'new additions']].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
- const b=booths.find(x=>x.id===selB)||list.slice().sort((x,y)=>y.del-x.del)[0];
- $('boothDetail').innerHTML=`<h3>Booth ${b.id} · ${b.a}</h3><div class="kv"><span>Voters on 2025 roll</span><span>${b.roll.toLocaleString('en-IN')}</span><span>Deleted in 2026</span><span>${b.del}% (${Math.round(b.roll*b.del/100)})</span><span>New additions</span><span>${b.add}</span><span>Aged 18–25</span><span>${b.young}%</span><span>Women</span><span>${b.women}%</span><span>BJP vote share, 2024</span><span>${b.bjp}%</span></div><p class="note">Sample data.${selB?'':' Showing the booth with the highest deletions; click any tile.'}</p>`;
+ const b=booths.find(x=>x.id===selB&&(ar==='all'||x.a===ar))||list.slice().sort((x,y)=>y.del-x.del)[0];
+ $('boothDetail').innerHTML=`<h3>Booth ${b.id} · ${b.a}</h3><div class="kv"><span>Electors on old roll</span><span>${b.roll.toLocaleString('en-IN')}</span><span>Removed in 2026</span><span>${b.del}% (${Math.round(b.roll*b.del/100)})</span><span>New additions</span><span>${b.add}</span><span>Aged 18–25</span><span>${b.young}%</span><span>Women</span><span>${b.women}%</span><span>BJP vote share, 2023</span><span>${b.bjp}%</span></div><p class="note">Sample data.${selB?'':' Showing the booth with the most removals; click any tile.'}</p>`;
  const tg=list.slice().sort((x,y)=>(y.del*y.bjp)-(x.del*x.bjp)).slice(0,6);
  $('targets').querySelector('tbody').innerHTML=tg.map(t=>`<tr><td>Booth ${t.id}</td><td>${t.a}</td><td class="n">${t.del}%</td><td class="n">${t.bjp}%</td></tr>`).join('');
 }
-$('metric').addEventListener('change',drawRolls);$('area').addEventListener('change',e=>{selB=null;drawRolls()});
+$('metric').addEventListener('change',drawRolls);$('area').addEventListener('change',()=>{selB=null;drawRolls()});
 drawRolls();
 
 /* ---------- Sentiment ---------- */
 const langs=['All languages','Telugu','English','Urdu','Hindi'];let lang=0;
-const series=[{n:'Keerthi Reddy',c:'var(--saf)',b:4,s:1.1},{n:'Congress (sample)',c:'var(--teal)',b:2,s:-.4},{n:'BRS (sample)',c:'var(--mute)',b:-3,s:.2}];
+const series=[{n:'Keerthi Reddy',c:'var(--mag2)',b:4,s:1.1},{n:'Congress (sample)',c:'var(--blue)',b:3,s:-.5},{n:'BRS (sample)',c:'var(--mute)',b:-2,s:.2}];
 const wk=Array.from({length:12},(_,i)=>`W${i+1}`);
 const data=langs.map((_,li)=>series.map(s=>wk.map((_,i)=>Math.round(s.b+s.s*i+(rnd()-.5)*8+li*(s.b>0?1:-1)))));
 $('langChips').innerHTML=langs.map((l,i)=>`<button type="button" class="chip" data-i="${i}" aria-pressed="${i===0}">${l}</button>`).join('');
@@ -262,9 +257,8 @@ function drawSent(){
  const w=svg.clientWidth||600,h=280,p={l:34,r:12,t:12,b:26};
  const d=data[lang];const all=d.flat();const lo=Math.min(-10,...all),hi=Math.max(20,...all);
  const x=i=>p.l+i*(w-p.l-p.r)/(wk.length-1),y=v=>p.t+(hi-v)*(h-p.t-p.b)/(hi-lo);
- const ticks=[lo,0,hi].map(Math.round);
  let g=`<line x1="${p.l}" x2="${w-p.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)" stroke-width="1.5"/>`;
- g+=ticks.map(t=>`<text x="${p.l-6}" y="${y(t)+4}" text-anchor="end">${t>0?'+':''}${t}</text>`).join('');
+ g+=[lo,0,hi].map(Math.round).map(t=>`<text x="${p.l-6}" y="${y(t)+4}" text-anchor="end">${t>0?'+':''}${t}</text>`).join('');
  g+=wk.map((l,i)=>i%2===0?`<text x="${x(i)}" y="${h-6}" text-anchor="middle">${l}</text>`:'').join('');
  g+=d.map((s,si)=>`<polyline fill="none" stroke="${series[si].c}" stroke-width="${si===0?3:2}" stroke-linejoin="round" points="${s.map((v,i)=>x(i)+','+y(v)).join(' ')}"/><circle cx="${x(11)}" cy="${y(s[11])}" r="4" fill="${series[si].c}"/>`).join('');
  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=g;
@@ -272,18 +266,18 @@ function drawSent(){
  $('sentLead').textContent=`Her net sentiment is ${me>0?'+':''}${me} this week, ${me>=first?'up':'down'} from ${first>0?'+':''}${first} twelve weeks ago`;
 }
 const sro=new ResizeObserver(drawSent);sro.observe(svg);
-const issues=[['Water supply',38,12,70,18],['Roads and potholes',24,10,62,28],['Drainage and flooding',19,8,66,26],['Women\u2019s safety',14,22,41,37],['Jobs and skilling',12,30,35,35],['Voter list errors',9,15,55,30]];
+const issues=[['Water supply',34,12,70,18],['Drainage and flooding',22,8,66,26],['Voter list removals',16,10,58,32],['Roads and traffic',13,10,62,28],['Women\u2019s safety',9,22,41,37],['Jobs and skilling',6,30,35,35]];
 $('issues').innerHTML=issues.map(([n,v,p,ng,nu])=>`<div class="issue"><span>${n}</span><span class="t"><span class="pos" style="width:${p}%"></span><span class="neg" style="width:${ng}%"></span><span class="neu" style="width:${nu}%"></span></span><b>${v}%</b></div>`).join('')+'<p class="note">Bar = sentiment mix; figure = share of all issue mentions. Sample data.</p>';
-const posts=[['neg','Drain overflowed again after the rain, same street as last year.','Telugu · Facebook comment · Borabanda · Drainage and flooding'],['pos','Free health camp near the market was well run, my mother got her check-up.','English · X post · Rahmath Nagar · Health'],['neg','Open nala near our lane, mosquitoes every evening.','Hindi · YouTube comment · Shaikpet · Sanitation'],['neu','Does anyone know where to check if my name is still on the voter list?','Urdu · WhatsApp public group · Erragadda · Voter list']];
+const posts=[['neg','My whole family\u2019s names are missing from the new list. Where do we go to fix this?','Telugu · Facebook comment · Chintal Basthi · Voter list removals'],['neg','Water came for one hour in three days in our lane.','Hindi · YouTube comment · MS Maqtha · Water supply'],['pos','The free health camp was well organised, my father got his check-up done.','English · X post · Somajiguda · Health'],['neu','When is the Khairatabad by-election? Nobody seems to know.','Urdu · public Telegram channel · Khairatabad · By-election']];
 $('posts').innerHTML=posts.map(([c,t,m])=>`<div class="post ${c}">${t}<small>${m}</small></div>`).join('');
 
 /* ---------- Dossier ---------- */
 const rivals=[
- {n:'V. Naveen Yadav',w:'Congress · sitting MLA, Jubilee Hills',p:[['Won Nov 2025 by-election','98,988 votes'],['Winning margin','24,729'],['Backed by','AIMIM']],x:'Live tracking: Assembly questions and attendance, promises made in the by-election, public statements.',src:'https://www.deccanchronicle.com/southern-states/telangana/jubilee-hills-bypoll-results-live-updates-1916997/buzz-page-number-3'},
- {n:'Maganti Sunitha',w:'BRS · runner-up, Nov 2025 by-election',p:[['Votes, Nov 2025','74,259'],['Party campaign line','Voter-list fraud'],['High Court plea on voter list','Disposed, Oct 2025']],x:'Live tracking: BRS campaign themes, voter-list complaints, social reach.',src:'https://www.freepressjournal.in/amp/india/in-jubilee-hills-bypoll-congress-candidate-naveen-yadav-secures-a-decisive-victory-over-brs-nominee-maganti-sunitha-with-more-than-24000-votes'},
- {n:'Lankala Deepak Reddy',w:'BJP · Hyderabad Central district president',p:[['Votes, 2023 Assembly','25,866 (14.1%)'],['Votes, Nov 2025 by-election','17,061, deposit lost'],['Ticket claim','Contested 2023 and 2025']],x:'Live tracking: ticket positioning, corporation-poll candidates he backs, media mentions.',src:'https://deccanchronicle.com/southern-states/telangana/lankala-deepak-reddy-is-bjps-pick-for-jubilee-hills-bypoll-1910279'}];
-$('rivals').innerHTML=rivals.map(r=>`<article class="card"><h3>${r.n}</h3><p class="who">${r.w}</p><table><tbody>${r.p.map(([a,b])=>`<tr><td>${a}</td><td class="n"><b>${b}</b></td></tr>`).join('')}</tbody></table><p style="font-size:15px;margin:10px 0 4px">${r.x}</p><a class="note" style="color:var(--teal)" href="${r.src}">Source</a></article>`).join('');
-const talk=['Lead with flooding and drains in Yousufguda, Borabanda and Erragadda, and open nalas in Shaikpet; announce a public complaint tracker.','Run a voter-list help camp in the six highest-deletion booths before the corporation poll notice.','Back the state president\u2019s winter-session push on Hyderabad water, with local numbers from our complaint map.','Avoid personal attacks on rivals online; respond on record only with sourced facts.'];
+ {n:'Danam Nagender',w:'Congress candidate for the by-election',h:0,p:[['Votes, 2023 (on BRS ticket)','67,368 (43.5%)'],['Disqualified (anti-defection)','Sep 2026, upheld by SC'],['Confirmed as Congress candidate','30 Oct 2026']],x:'Live tracking: campaign promises, statements, AIMIM\u2019s stance, social reach.',src:'https://dailypioneer.com/amp/story/india/cm-revanth-confirms-danam-nagender-as-congress-candidate-for-khairatabad-bypoll'},
+ {n:'P. Vijaya Reddy',w:'Congress · 2023 runner-up',h:0,p:[['Votes, 2023','45,358 (29.3%)'],['Election petition on 2023 result','Pending in High Court'],['Effect','EC holding the by-election']],x:'Live tracking: court hearings and dates, her role in the Congress campaign.',src:'https://www.siasat.com/no-khairatabad-bypoll-until-election-petition-is-decided-ec-3594374/'},
+ {n:'Chintala Ramachandra Reddy',w:'BJP · former MLA · rival for the ticket',h:1,p:[['Won seat in 2014','53,102 (37.3%)'],['Votes, 2023','38,094 (24.6%), 3rd'],['Court application on by-election','Orders reserved, 5 Dec 2026']],x:'Live tracking: ticket positioning, backers in the state unit, media mentions.',src:'https://www.business-standard.com/elections/telangana-elections/khairatabad-constituency-421'}];
+$('rivals').innerHTML=rivals.map(r=>`<article class="card${r.h?' hot':''}"><h3>${r.n}</h3><p class="who">${r.w}</p><table><tbody>${r.p.map(([a,b])=>`<tr><td>${a}</td><td class="n"><b>${b}</b></td></tr>`).join('')}</tbody></table><p style="font-size:15px;margin:10px 0 4px">${r.x}</p><a class="note" style="color:var(--blue)" href="${r.src}">Source</a></article>`).join('');
+const talk=['Open voter-list help desks in the highest-removal booths: 95,082 electors were marked as shifted, and many genuine voters will need to re-enrol before the final roll.','Lead on water and drainage in basti areas such as Chintal Basthi and MS Maqtha, with a public complaint tracker.','Back the state president\u2019s winter-session push on Hyderabad water with local numbers from the complaint map.','Stay out of the court case in public; be ready to move fast if the High Court clears the by-election.'];
 $('talk').innerHTML=talk.map(t=>`<li>${t}</li>`).join('');
 
 /* ---------- Routing ---------- */
