@@ -1,0 +1,9 @@
+{
+  "name": "political-intelligence-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Live news and YouTube feed for the Political Intelligence demo",
+  "main": "server.js",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node server.js" }
+}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Political intelligence demo</title>
-<meta name="claude:search" content="A clickable proof-of-concept dashboard for a Khairatabad by-election campaign in Hyderabad. Four tabs: a booth-level voter-roll heat map, a multilingual social sentiment tracker, a rival and party briefing dossier and a Gen Z voter impact view with a what-if calculator. White pages with navy, blue and magenta accents, like a monthly business review deck.">
+<meta name="claude:search" content="A clickable proof-of-concept dashboard for a Khairatabad by-election campaign in Hyderabad. Four tabs: a booth-level voter-roll heat map, a multilingual social sentiment tracker, a rival and party briefing dossier and a Gen Z voter impact view with a what-if calculator and a live news and YouTube feed. White pages with navy, blue and magenta accents, like a monthly business review deck.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -57,6 +57,7 @@ nav a:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
   <a href="#sentiment" id="n-sentiment">Sentiment tracking</a>
   <a href="#dossier" id="n-dossier">Rival and party dossier</a>
   <a href="#genz" id="n-genz">Gen Z impact</a>
+  <a href="#live" id="n-live">Live feed</a>
 </div></nav>
 
 <style>
@@ -277,6 +278,79 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
     </ol>
   </div>
 </div></section>
+<style>
+.livehead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.livebtn{min-height:44px;padding:8px 18px;border-radius:10px;border:2px solid var(--blue);background:var(--card);color:var(--blue);font:600 15px Inter,Arial,sans-serif;cursor:pointer}
+.livebtn:hover{background:var(--tint)}
+.pulse{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mag2);margin-inline-end:6px;animation:pl 1.6s infinite}
+@keyframes pl{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:8.5em 1fr 2.5em;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--blue);min-width:2px}
+.bar.k i{background:var(--mag2)}
+.bar b{color:var(--navy);text-align:right;font-variant-numeric:tabular-nums}
+.newslist{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-height:620px;overflow:auto}
+.newslist li{border-bottom:1px solid var(--line);padding-bottom:10px}
+.newslist a{color:var(--navy);font-weight:600;text-decoration:none}
+.newslist a:hover{text-decoration:underline}
+.meta{font-size:13px;color:var(--mute)}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--tint);color:var(--blue);margin-inline-end:6px}
+.chip.te{background:var(--pink);color:var(--mag)}
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.vid{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);text-decoration:none;color:var(--ink);display:flex;flex-direction:column}
+.vid img{width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--tint)}
+.vid div{padding:10px 12px}
+.vid strong{display:block;color:var(--navy);font-size:14px;line-height:1.35;margin-bottom:4px}
+.livemsg{padding:28px;text-align:center;color:var(--mute)}
+</style>
+<section id="live" class="band" hidden><div class="wrap">
+  <p class="eyebrow">LIVE FEED</p>
+  <h2 class="lead">What news and YouTube are saying about Khairatabad right now</h2>
+  <p class="sub2">Pulled live from public Google News (English and Telugu) and YouTube, last 30 days. Refreshed on the server every 15 minutes.</p>
+  <div class="livehead">
+    <p class="note" id="liveStatus" aria-live="polite">Not loaded yet.</p>
+    <button class="livebtn" id="liveRefresh" type="button">Refresh now</button>
+  </div>
+  <div class="stats" id="liveStats"></div>
+  <div class="grid2">
+    <div class="panel"><h3>Who is being talked about</h3><p class="note">Headlines and video titles that mention each name or party.</p><div class="bars" id="liveMentions"></div></div>
+    <div class="panel"><h3>Issues in the coverage</h3><p class="note">Headlines and video titles tagged by keyword (English and Telugu).</p><div class="bars" id="liveIssues"></div></div>
+  </div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="panel"><h3>Latest news</h3><ul class="newslist" id="liveNews"></ul></div>
+    <div class="panel"><h3>Latest YouTube videos</h3><div class="vids" id="liveVids"></div></div>
+  </div>
+  <p class="src" style="margin-top:16px">Live public data. Counts are keyword matches on titles only, not sentiment; this is a working proof of the collection step. The full build adds X, Meta, WhatsApp tip line and a Telugu sentiment model.</p>
+</div></section>
+<script>
+(()=>{
+const API='https://political-intelligence-api.onrender.com/api/feed';
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let loaded=false,busy=false;
+const rel=d=>{const m=(Date.now()-new Date(d))/6e4;return m<60?Math.max(1,m|0)+' min ago':m<1440?(m/60|0)+' h ago':(m/1440|0)+' d ago'};
+function bars(el,obj,hi){const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...e.map(x=>x[1]));el.innerHTML=e.map(([k,v])=>`<div class="bar${k===hi?' k':''}"><span>${esc(k)}</span><i style="width:${v/mx*100}%"></i><b>${v}</b></div>`).join('')}
+function render(d){
+  const te=d.news.filter(n=>n.lang==='Telugu').length;
+  $('liveStats').innerHTML=`<div class="stat"><b>${d.news.length}</b><span>news stories (${te} in Telugu)</span></div><div class="stat"><b>${d.videos.length}</b><span>YouTube videos</span></div><div class="stat hot"><b>${d.mentions['Keerthi Reddy']||0}</b><span>items naming Keerthi Reddy</span></div><div class="stat"><b>${d.mentions['Danam Nagender']||0}</b><span>items naming Danam Nagender</span></div>`;
+  bars($('liveMentions'),d.mentions,'Keerthi Reddy');bars($('liveIssues'),d.issues);
+  $('liveNews').innerHTML=d.news.length?d.news.map(n=>`<li><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="meta"><span class="chip${n.lang==='Telugu'?' te':''}">${esc(n.lang)}</span>${esc(n.source)} · ${rel(n.date)}</div></li>`).join(''):'<li class="livemsg">No stories returned.</li>';
+  $('liveVids').innerHTML=d.videos.length?d.videos.map(v=>`<a class="vid" href="${esc(v.link)}" target="_blank" rel="noopener"><img src="${esc(v.thumb)}" alt="" loading="lazy"><div><strong>${esc(v.title)}</strong><span class="meta">${esc(v.channel)}${v.when?' · '+esc(v.when):''}${v.views?' · '+esc(v.views):''}</span></div></a>`).join(''):'<p class="livemsg">No videos returned.</p>';
+  $('liveStatus').innerHTML=`<span class="pulse"></span>Live · server updated ${rel(d.updated)} · videos via ${esc(d.videoSource)}${d.errors?.length?' · '+d.errors.length+' source(s) failed':''}`;
+}
+async function load(force){
+  if(busy)return;busy=true;$('liveRefresh').disabled=true;
+  $('liveStatus').textContent='Connecting to the live server. The first load can take up to a minute while it wakes up…';
+  try{const r=await fetch(API+(force?'?refresh=1':''));if(!r.ok)throw new Error(r.status);render(await r.json());loaded=true}
+  catch(e){$('liveStatus').textContent='Could not reach the live server ('+e.message+'). Try Refresh in a moment.'}
+  finally{busy=false;$('liveRefresh').disabled=false}
+}
+window.loadLive=()=>{if(!loaded)load(false)};
+$('liveRefresh').addEventListener('click',()=>load(true));
+if(location.hash==='#live')load(false);
+})();
+</script>
+
 </main>
 
 <style>
@@ -373,8 +447,8 @@ function drawGz(){
 ['gzShare','gzTurn','gzWin'].forEach(id=>$(id).addEventListener('input',drawGz));drawGz();
 
 /* ---------- Routing ---------- */
-const tabs=['rolls','sentiment','dossier','genz'];
-function route(){const h=location.hash.slice(1);const cur=tabs.includes(h)?h:'rolls';tabs.forEach(t=>{$(t).hidden=t!==cur;const a=$('n-'+t);if(t===cur)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});if(cur==='sentiment')drawSent()}
+const tabs=['rolls','sentiment','dossier','genz','live'];
+function route(){const h=location.hash.slice(1);const cur=tabs.includes(h)?h:'rolls';tabs.forEach(t=>{$(t).hidden=t!==cur;const a=$('n-'+t);if(t===cur)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});if(cur==='sentiment')drawSent();if(cur==='live'&&window.loadLive)loadLive()}
 addEventListener('hashchange',route);route();
 }
 </script>
