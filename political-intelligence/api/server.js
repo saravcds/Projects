@@ -11,6 +11,8 @@ const NEWS_QUERIES = [
   { q: 'Khairatabad', hl: 'en-IN', ceid: 'IN:en', lang: 'English' },
   { q: 'Khairatabad bypoll OR by-election', hl: 'en-IN', ceid: 'IN:en', lang: 'English' },
   { q: 'ఖైరతాబాద్', hl: 'te', ceid: 'IN:te', lang: 'Telugu' },
+  { q: '"Keerthi Reddy" BJP', hl: 'en-IN', ceid: 'IN:en', lang: 'English' },
+  { q: 'కీర్తి రెడ్డి బీజేపీ', hl: 'te', ceid: 'IN:te', lang: 'Telugu' },
 ];
 const YT_QUERIES = ['Khairatabad by election', 'Khairatabad BJP', 'ఖైరతాబాద్ ఉపఎన్నిక', 'Khairatabad Danam Nagender'];
 
@@ -62,7 +64,9 @@ async function news() {
     } catch (e) { errors.push('news: ' + e.message); }
   }));
   const seen = new Set();
-  const uniq = out.filter(n => { const k = n.title.toLowerCase().slice(0, 70); if (seen.has(k)) return false; seen.add(k); return true; });
+  const POL = /bypoll|by-?election|election|poll|vote|voter|BJP|BRS|TRS|Congress|AIMIM|MIM|MLA|MLC|GHMC|Danam|Chintala|Keerth?[iy]|Revanth|KTR|KCR|Kishan|Ramchander|Owaisi|party|candidate|ఎన్నిక|బైపోల్|ఓట|బీజేపీ|బిజెపి|కాంగ్రెస్|బీఆర్ఎస్|ఎమ్మెల్యే|అభ్యర్థి|పార్టీ|దానం|కిషన్|రేవంత్|కేసీఆర్|కేటీఆర్|కీర్తి/i;
+  const uniq = out.filter(n => {
+    if (!POL.test(n.title)) return false; const k = n.title.toLowerCase().slice(0, 70); if (seen.has(k)) return false; seen.add(k); return true; });
   uniq.sort((a, b) => b.date.localeCompare(a.date));
   return { items: uniq.slice(0, 40), errors };
 }
