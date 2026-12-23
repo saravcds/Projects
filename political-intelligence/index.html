@@ -290,14 +290,14 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .bar i{display:block;height:12px;border-radius:6px;background:var(--blue);min-width:2px}
 .bar.k i{background:var(--mag2)}
 .bar b{color:var(--navy);text-align:right;font-variant-numeric:tabular-nums}
-.newslist{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-height:620px;overflow:auto}
+.newslist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px;max-height:620px;overflow:auto}
 .newslist li{border-bottom:1px solid var(--line);padding-bottom:10px}
 .newslist a{color:var(--navy);font-weight:600;text-decoration:none}
 .newslist a:hover{text-decoration:underline}
 .meta{font-size:13px;color:var(--mute)}
 .chip{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--tint);color:var(--blue);margin-inline-end:6px}
 .chip.te{background:var(--pink);color:var(--mag)}
-.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;max-height:760px;overflow:auto;margin-top:10px}
 .vid{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);text-decoration:none;color:var(--ink);display:flex;flex-direction:column}
 .vid img{width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--tint)}
 .vid div{padding:10px 12px}
@@ -317,10 +317,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
     <div class="panel"><h3>Who is being talked about</h3><p class="note">Headlines and video titles that mention each name or party.</p><div class="bars" id="liveMentions"></div></div>
     <div class="panel"><h3>Issues in the coverage</h3><p class="note">Headlines and video titles tagged by keyword (English and Telugu).</p><div class="bars" id="liveIssues"></div></div>
   </div>
-  <div class="grid2" style="margin-top:18px">
-    <div class="panel"><h3>Latest news</h3><ul class="newslist" id="liveNews"></ul></div>
-    <div class="panel"><h3>Latest YouTube videos</h3><div class="vids" id="liveVids"></div></div>
-  </div>
+  <div class="panel" style="margin-top:18px"><h3>Latest YouTube videos</h3><div class="vids" id="liveVids"></div></div>
+  <div class="panel" style="margin-top:18px"><h3>Latest news</h3><ul class="newslist" id="liveNews"></ul></div>
   <p class="src" style="margin-top:16px">Live public data. Counts are keyword matches on titles only, not sentiment; this is a working proof of the collection step. The full build adds X, Meta, WhatsApp tip line and a Telugu sentiment model.</p>
 </div></section>
 <script>
