@@ -74,12 +74,20 @@ function mouth(i) { $('mouth').setAttribute('d', MOUTHS[i]); }
 function startTalk() { $('head').classList.add('talk'); clearInterval(talkTimer); talkTimer = setInterval(() => mouth(1 + Math.floor(Math.random() * 3)), 120); }
 function stopTalk() { clearInterval(talkTimer); talkTimer = null; $('head').classList.remove('talk'); mouth(0); }
 function bubble(t) { $('bubble').textContent = t; }
-function say(text) {
-  lastSaid = text; bubble(text);
+let lastLang = 'en';
+function say(text, opt = {}) {
+  const lang = opt.lang || 'en';
+  lastSaid = text; lastLang = lang; bubble(text);
   const token = ++speakToken;
   if (muted) { fakeTalk(text, token); return Promise.resolve(); }
   if (cap.tts) {
-    return cap.tts.speak(text.slice(0, 1900), { voice: 'airy', rate: +$('rateSel').value }).catch(() => {}).finally(() => { if (token === speakToken) stopTalk(); });
+    return cap.tts.speak(text.slice(0, 1900), { voice: 'airy', rate: +$('rateSel').value, language: lang }).catch(() => {}).finally(() => { if (token === speakToken) stopTalk(); });
+  }
+  if (lang === 'te') { // browser fallback: only a real Telugu voice, never an English voice reading Telugu
+    const tv = 'speechSynthesis' in window && speechSynthesis.getVoices().find(v => /^te/i.test(v.lang));
+    if (!tv) { fakeTalk(text, token); if (!say.warned) { say.warned = 1; toast('No Telugu voice here: read Vani\'s words on screen'); } return Promise.resolve(); }
+    speechSynthesis.cancel();
+    return new Promise(res => { const u = new SpeechSynthesisUtterance(text); u.voice = tv; u.lang = tv.lang; u.rate = +$('rateSel').value; u.onstart = startTalk; u.onend = u.onerror = () => { stopTalk(); res(); }; speechSynthesis.speak(u); });
   }
   if (!('speechSynthesis' in window)) { fakeTalk(text, token); return Promise.resolve(); }
   speechSynthesis.cancel();
@@ -105,7 +113,71 @@ function fakeTalk(text, token) { // animate briefly even when muted
 function hush() { speakToken++; try { cap.tts?.stop(); } catch {} if ('speechSynthesis' in window) speechSynthesis.cancel(); stopTalk(); }
 onCap((n, t) => { if (n === 'tts' && t) t.onState(({ state }) => state === 'speaking' ? startTalk() : stopTalk()); });
 (function blink() { setTimeout(() => { $('eyes').classList.add('blink'); setTimeout(() => $('eyes').classList.remove('blink'), 130); blink(); }, 2600 + Math.random() * 2600); })();
-$('repeatBtn').onclick = () => lastSaid && say(lastSaid);
+$('repeatBtn').onclick = () => lastSaid && say(lastSaid, { lang: lastLang });
+
+/* ---------------- Coach language: English or Telugu ---------------- */
+let coachLang = store.get('vani.coachLang', 'en');
+const isTe = () => coachLang === 'te';
+const PH = {
+  en: {
+    greet: () => 'Namaskaram! I am Vani, your speech coach. Start at level one, pick a topic, and I will guide you.',
+    level: L => `Level ${L.n}, ${L.name}. ${L.goal}. Pick a topic to begin.`,
+    prep: () => 'Your preparation time starts now. Plan your opening, your points, and your closing line.',
+    cancel: () => 'Cancelled. Choose a topic when you are ready.',
+    noWords: () => 'I could not hear any words. Please check your microphone and try again in Chrome.',
+    done: (a, tip) => `Well done. You spoke for ${Math.floor(a.durSec / 60)} minutes ${Math.round(a.durSec % 60)} seconds, at ${a.wpm} words a minute, with ${a.fillers} filler words. My top tip: ${tip}${cap.sample ? ' Press Get AI coaching for detailed feedback on your content.' : ''}`,
+    levelUp: n => `Excellent. You have passed three topics in this level. You are ready for level ${n}.`,
+    nextTime: x => 'Next time: ' + x,
+    followReady: () => 'Ready for the follow-up? Press Answer the follow-up.',
+    qaDone: tip => tip,
+    draft: () => 'Here is my version. Review it, then press Use this version if you like it.',
+    custom: (t, mins) => `Let's practise ${t.title}. Target time is about ${mins}. Press Start preparation when ready.`,
+    working: () => 'Vani is preparing your instructions in Telugu…',
+  },
+  te: {
+    greet: () => 'నమస్కారం! నేను వాణి, మీ ప్రసంగ శిక్షకురాలిని. మొదటి స్థాయి నుంచి మొదలుపెట్టండి. ఒక అంశం ఎంచుకోండి, నేను మీకు దశలవారీగా సహాయం చేస్తాను.',
+    level: L => `స్థాయి ${L.n}. ఒక అంశం ఎంచుకుని మొదలుపెట్టండి.`,
+    prep: () => 'మీ సన్నద్ధత సమయం ఇప్పుడు మొదలవుతుంది. మీ ప్రారంభ వాక్యం, ముఖ్యాంశాలు, ముగింపు వాక్యం సిద్ధం చేసుకోండి.',
+    cancel: () => 'రద్దు చేశాం. మీరు సిద్ధంగా ఉన్నప్పుడు ఒక అంశం ఎంచుకోండి.',
+    noWords: () => 'నాకు మీ మాటలు వినిపించలేదు. దయచేసి మైక్రోఫోన్ చూసుకుని, Chrome లో మళ్లీ ప్రయత్నించండి.',
+    done: a => `బాగుంది. మీరు ${Math.floor(a.durSec / 60)} నిమిషాలు ${Math.round(a.durSec % 60)} సెకన్లు మాట్లాడారు. నిమిషానికి ${a.wpm} పదాల వేగం, ${a.fillers} పూరక పదాలు.${cap.sample ? ' వివరమైన సలహా కోసం Get AI coaching నొక్కండి.' : ''}`,
+    levelUp: n => `అద్భుతం! ఈ స్థాయిలో మూడు అంశాలు పూర్తి చేశారు. మీరు స్థాయి ${n} కి సిద్ధంగా ఉన్నారు.`,
+    nextTime: x => 'తర్వాతి సారి: ' + x,
+    followReady: () => 'తదుపరి ప్రశ్నకు సిద్ధమా? Answer the follow-up నొక్కండి.',
+    qaDone: () => 'మీ సమాధానం పూర్తయింది. సమీక్ష కోసం AI review బటన్ నొక్కండి.',
+    draft: () => 'ఇదిగో నా రూపం. చదివి చూడండి. నచ్చితే Use this version నొక్కండి.',
+    custom: t => `${t.title} సాధన చేద్దాం. సిద్ధమైనప్పుడు Start preparation నొక్కండి.`,
+    working: () => 'వాణి తెలుగులో సూచనలు సిద్ధం చేస్తోంది…',
+  },
+};
+const P = (k, ...a) => say(PH[coachLang][k](...a), { lang: coachLang });
+const sayC = text => say(text, { lang: coachLang });
+const teCache = store.get('vani.teCache', {});
+async function toTelugu(key, english) { // Claude adapts English instructions into natural spoken Telugu; cached per item
+  if (teCache[key]) return teCache[key];
+  if (!cap.sample) return null;
+  try {
+    const r = await cap.sample.json(`Rewrite the following coaching text as natural, simple spoken Telugu in Telugu script, the way a warm Hyderabad speech coach would say it aloud. Telangana idiom is welcome. Keep person and place names, and keep button names such as "Start preparation" in English. Do not add new content.\n\nText:\n${english}\n\nReturn only JSON: {"te": "the Telugu text"}`, { modelTier: 'default' });
+    if (r?.te) { teCache[key] = r.te; store.set('vani.teCache', teCache); return r.te; }
+  } catch {}
+  return null;
+}
+async function sayAdapted(key, english) {
+  if (!isTe()) return say(english);
+  if (teCache[key]) return say(teCache[key], { lang: 'te' });
+  if (!cap.sample) return say(english); // no AI available: fall back to English
+  bubble(PH.te.working());
+  const te = await toTelugu(key, english);
+  return te ? say(te, { lang: 'te' }) : say(english);
+}
+function hearBtn(text) { // speaks a Telugu (or English) line aloud
+  const b = el('button', 'btn small', '🔊 Hear it'); b.type = 'button'; b.style.marginTop = '6px';
+  b.onclick = () => say(text, { lang: /[\u0C00-\u0C7F]/.test(text) ? 'te' : 'en' });
+  return b;
+}
+function better(text) { const d = el('div', 'better', text); const w = el('div'); w.append(d, hearBtn(text)); return w; }
+$('coachLang').value = coachLang;
+$('coachLang').onchange = () => { coachLang = $('coachLang').value; store.set('vani.coachLang', coachLang); P('greet'); };
 $('muteBtn').onclick = () => { muted = !muted; $('muteBtn').textContent = muted ? 'Voice off' : 'Voice on'; $('muteBtn').setAttribute('aria-pressed', String(muted)); if (muted) hush(); };
 
 function beep(f = 880, ms = 180) {
@@ -238,7 +310,7 @@ function renderLevels() {
     return `<button class="topic" type="button" data-tp="${t.id}" aria-pressed="${curTopic && curTopic.id === t.id}"><b>${esc(t.title)}${s >= 70 ? '<span class="badge">Passed</span>' : ''}</b><span class="te">${esc(t.te)}</span><div class="meta">${fmt(t.mins * 60)} speech · best ${s != null ? s : '–'}</div></button>`;
   }).join('');
 }
-$('levels').onclick = e => { const b = e.target.closest('[data-lv]'); if (!b) return; curLevel = +b.dataset.lv; S.level = curLevel; saveProfile(); curTopic = null; $('detail').hidden = true; renderLevels(); const L = LV.find(l => l.n === curLevel); say(`Level ${L.n}, ${L.name}. ${L.goal}. Pick a topic to begin.`); };
+$('levels').onclick = e => { const b = e.target.closest('[data-lv]'); if (!b) return; curLevel = +b.dataset.lv; S.level = curLevel; saveProfile(); curTopic = null; $('detail').hidden = true; renderLevels(); const L = LV.find(l => l.n === curLevel); P('level', L); };
 $('topics').onclick = e => { const b = e.target.closest('[data-tp]'); if (!b) return; selectTopic(TP.find(t => t.id === b.dataset.tp)); };
 
 function selectTopic(t, quiet) {
@@ -265,7 +337,7 @@ function explain(t) {
   if (t._prompt && t.impromptu) s += `Your topic is: ${t._prompt}. `;
   if (t._prompt && t.heckler) s += `Imagine someone in the crowd shouts: ${t._prompt}. `;
   s += 'Here are your steps. ' + t.steps.map((x, i) => `${i + 1}. ${x}`).join(' ') + ` Remember: ${t.technique} You have ${speakMins(t.mins)} to speak. When you are ready, press Start preparation.`;
-  return say(s);
+  return sayAdapted('topic:' + t.id + ':' + (t._prompt || '') + ':' + (t.id === 'custom' ? t.title : ''), s);
 }
 const speakMins = m => m < 1 ? `${m * 60} seconds` : m === 1 ? 'one minute' : `${m} minutes`;
 $('explainBtn').onclick = () => curTopic && explain(curTopic);
@@ -287,7 +359,7 @@ async function startPrep() {
   $('sLive').innerHTML = '<em>Think about your hook, your points and your last line.</em>';
   $('skipBtn').hidden = false; $('stopBtn').hidden = true; $('cam').hidden = true; $('camNote').textContent = '';
   $('stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  say('Your preparation time starts now. Plan your opening, your points, and your closing line.');
+  P('prep');
   const T = curTopic.prep;
   clearInterval(tick);
   tick = setInterval(() => {
@@ -335,7 +407,7 @@ function cancelSession() {
   clearInterval(tick); hush();
   if (session?.listener) session.listener.stop();
   session = null; stopMedia(media); media = null; $('cam').srcObject = null; hideStages();
-  say('Cancelled. Choose a topic when you are ready.');
+  P('cancel');
 }
 $('prepBtn').onclick = startPrep;
 $('goBtn').onclick = startSpeaking;
@@ -385,10 +457,7 @@ function showFeedback(topic, a, lang, blob, hadVideo) {
   resetAI(a);
   $('fb').scrollIntoView({ behavior: 'smooth', block: 'start' });
   const tips = tipsFor(a, topic);
-  const summary = !a.hasText
-    ? 'I could not hear any words. Please check your microphone and try again in Chrome.'
-    : `Well done. You spoke for ${fmt(a.durSec).replace(':', ' minutes ')} seconds, at ${a.wpm} words a minute, with ${a.fillers} filler words. My top tip: ${tips[0]}${cap.sample ? ' Press Get AI coaching for detailed feedback on your content.' : ''}`;
-  say(summary);
+  if (!a.hasText) P('noWords'); else P('done', a, tips[0]);
 }
 $('fbChecks').onchange = () => lastResult && renderStats();
 $('saveBtn').onclick = () => {
@@ -399,7 +468,7 @@ $('saveBtn').onclick = () => {
   saveProfile(); toast(S.ok ? 'Attempt saved to your account' : 'Attempt saved in this browser');
   renderLevels();
   const L = curLevel, ts = TP.filter(t => t.level === L), best = bestScores();
-  if (L < 5 && ts.filter(t => (best[t.id] || 0) >= 70).length >= 3) say(`Excellent. You have passed three topics in this level. You are ready for level ${L + 1}.`);
+  if (L < 5 && ts.filter(t => (best[t.id] || 0) >= 70).length >= 3) P('levelUp', L + 1);
 };
 $('againBtn').onclick = () => { if (curTopic) { selectTopic(curTopic, true); startPrep(); } };
 $('claudeBtn').onclick = () => {
@@ -443,14 +512,14 @@ Measured delivery: ${fmt(a.durSec)} against a target of ${fmt(a.targetSec)}, ${a
 Transcript:
 <<<${a.text.slice(0, 6000)}>>>
 
-Return only JSON with these fields:
-{"summary": "two sentences Vani says aloud to Keerthi, in English",
+Return only JSON with these fields (write summary, strengths, issue and next_step in ${isTe() ? 'simple spoken Telugu, in Telugu script' : 'English'}):
+{"summary": "two sentences Vani says aloud to Keerthi",
  "content_score": integer 0-100 for content and structure only (not delivery),
  "strengths": ["up to 2 short strings"],
- "fixes": [{"issue": "short English description", "better_line": "a rewritten line in her language"}] (up to 3),
+ "fixes": [{"issue": "short description", "better_line": "a rewritten line in her language"}] (up to 3),
  "opening": "a stronger opening line in her language",
  "closing": "a stronger closing line in her language",
- "next_step": "one instruction for her next attempt, in English"}`;
+ "next_step": "one instruction for her next attempt"}`;
   try {
     const r = await cap.sample.json(prompt, { modelTier: 'default' });
     lastResult.ai = Number.isFinite(+r.content_score) ? Math.round(+r.content_score) : null;
@@ -459,12 +528,12 @@ Return only JSON with these fields:
     const st = el('div', 'stat ' + ((lastResult.ai ?? 0) >= 70 ? 'good' : 'hot')); st.append(el('b', null, lastResult.ai ?? '–'), el('span', null, 'AI content score out of 100'));
     head.append(st); out.append(head, el('p', null, r.summary || ''));
     if (r.strengths?.length) { out.append(el('p', 'lbl', 'What worked')); const ul = el('ul', 'tips'); r.strengths.slice(0, 2).forEach(x => ul.append(el('li', null, x))); out.append(ul); }
-    (r.fixes || []).slice(0, 3).forEach(f => { const d = el('div', 'fix'); d.append(el('div', null, f.issue || ''), el('div', 'better', f.better_line || '')); out.append(d); });
-    if (r.opening) { const d = el('div', 'fix'); d.append(el('div', 'lbl', 'Stronger opening'), el('div', 'better', r.opening)); out.append(d); }
-    if (r.closing) { const d = el('div', 'fix'); d.append(el('div', 'lbl', 'Stronger closing'), el('div', 'better', r.closing)); out.append(d); }
-    if (r.next_step) out.append(el('p', null, 'Next time: ' + r.next_step));
+    (r.fixes || []).slice(0, 3).forEach(f => { const d = el('div', 'fix'); d.append(el('div', null, f.issue || ''), better(f.better_line || '')); out.append(d); });
+    if (r.opening) { const d = el('div', 'fix'); d.append(el('div', 'lbl', 'Stronger opening'), better(r.opening)); out.append(d); }
+    if (r.closing) { const d = el('div', 'fix'); d.append(el('div', 'lbl', 'Stronger closing'), better(r.closing)); out.append(d); }
+    if (r.next_step) out.append(el('p', null, PH[coachLang].nextTime(r.next_step)));
     btn.hidden = true;
-    say(`${r.summary || ''} ${r.next_step ? 'Next time: ' + r.next_step : ''}`);
+    sayC(`${r.summary || ''} ${r.next_step ? PH[coachLang].nextTime(r.next_step) : ''}`);
   } catch (e) {
     out.replaceChildren(el('p', 'note', errText(e)));
     if (e?.code === 'not_granted') $('aiBox').hidden = true; else btn.disabled = false;
@@ -488,7 +557,7 @@ $('greatsList').onclick = e => {
   const b = e.target.closest('[data-g]'); if (!b) return;
   const g = GR.find(x => x.id === b.dataset.g), t = greatTopic(g);
   location.hash = '#practice';
-  setTimeout(() => { selectTopic(t); say(`${g.who}'s technique: ${g.skill}. ${g.what} ${g.why} Your drill: ${g.drill.brief} Press Start preparation when ready.`); }, 50);
+  setTimeout(() => { selectTopic(t); sayAdapted('great:' + g.id, `${g.who}'s technique: ${g.skill}. ${g.what} ${g.why} Your drill: ${g.drill.brief} Press Start preparation when ready.`); }, 50);
 };
 
 /* ---------------- Q&A drill ---------------- */
@@ -503,7 +572,14 @@ function qaAsk(followUp) {
   if (typeof followUp !== 'string') qaThread = [];
   $('qaQ').textContent = q; $('qaFb').innerHTML = ''; $('qaLive').innerHTML = '<em>Listen to the question…</em>';
   $('qaTimer').textContent = '0:30'; $('qaBar').style.width = '0'; $('qaBar').className = '';
-  say(q).then(() => qaStart(q));
+  const ask = async () => {
+    if (isTe() && !/[\u0C00-\u0C7F]/.test(q)) {
+      const te = cap.sample ? (bubble(PH.te.working()), await toTelugu('q:' + q, q)) : null;
+      if (te) { $('qaQ').textContent = te; $('qaQ').title = q; return say(te, { lang: 'te' }); }
+    }
+    return say(q, { lang: /[\u0C00-\u0C7F]/.test(q) ? 'te' : 'en' });
+  };
+  ask().then(() => qaStart(q));
 }
 function qaStart(q) {
   const lang = $('qaLang').value;
@@ -541,7 +617,7 @@ async function qaStopNow(silent) {
   qaThread.push({ q: s.q, a: a.text || '(no answer captured)', dur: Math.round(dur) });
   const aiB = $('qaAI'); aiB.hidden = !cap.sample; aiB.disabled = !a.hasText;
   aiB.onclick = () => qaReview(s.lang);
-  say(tips[0]);
+  P('qaDone', tips[0]);
 }
 $('qaAsk').onclick = () => qaAsk();
 $('qaNext').onclick = () => qaAsk();
@@ -556,13 +632,13 @@ You are also playing a sharp but fair Hyderabad TV reporter in a mock press conf
 Conversation so far:
 ${hist}
 
-Review her LAST answer. Return only JSON:
-{"verdict": "one sentence Vani says aloud, in English",
+Review her LAST answer. Write verdict, worked, fix and follow_up in ${isTe() ? 'simple spoken Telugu, in Telugu script' : 'English'}. Return only JSON:
+{"verdict": "one sentence Vani says aloud",
  "score": integer 0-10,
  "worked": "one short thing that worked",
  "fix": "the single most important fix",
  "better_answer": "a stronger 25-second answer in ${lang.startsWith('te') ? 'Telugu script' : 'English'}, in her voice, with no false promises",
- "follow_up": "a tougher follow-up question a reporter would ask next, in English, based on what she said"}`;
+ "follow_up": "a tougher follow-up question a reporter would ask next, based on what she said"}`;
   try {
     const r = await cap.sample.json(prompt, { modelTier: 'default' });
     out.replaceChildren();
@@ -570,7 +646,7 @@ Review her LAST answer. Return only JSON:
     const box = el('div', 'ai'); box.append(st, el('p', null, r.verdict || ''));
     if (r.worked) box.append(el('p', null, 'Worked: ' + r.worked));
     if (r.fix) box.append(el('p', null, 'Fix: ' + r.fix));
-    if (r.better_answer) { const d = el('div', 'fix'); d.append(el('div', 'lbl', 'A stronger answer'), el('div', 'better', r.better_answer)); box.append(d); }
+    if (r.better_answer) { const d = el('div', 'fix'); d.append(el('div', 'lbl', 'A stronger answer'), better(r.better_answer)); box.append(d); }
     if (r.follow_up) {
       qaFollow = r.follow_up;
       const d = el('div', 'fix'); d.append(el('div', 'lbl', 'Reporter follow-up'), el('div', 'better', r.follow_up));
@@ -578,7 +654,7 @@ Review her LAST answer. Return only JSON:
       go.onclick = () => qaAsk(qaFollow); d.append(go); box.append(d);
     }
     out.append(box);
-    say(`${r.verdict || ''} ${r.follow_up ? 'Ready for the follow-up? Press Answer the follow-up.' : ''}`);
+    sayC(`${r.verdict || ''} ${r.follow_up ? PH[coachLang].followReady() : ''}`);
   } catch (e) { out.replaceChildren(el('p', 'note', errText(e))); if (e?.code !== 'not_granted') b.disabled = false; }
 }
 
@@ -677,7 +753,7 @@ Return only JSON: {"speech": "the improved speech, paragraphs separated by blank
   try {
     const r = await cap.sample.json(prompt, { modelTier: 'default' });
     $('spAIText').value = r.speech || ''; $('spAINotes').textContent = (r.notes || []).slice(0, 3).join(' · ');
-    say('Here is my version. Review it, then press Use this version if you like it.');
+    P('draft');
   } catch (e) { $('spAIText').value = ''; $('spAINotes').textContent = errText(e); }
   b.disabled = false;
 };
@@ -692,7 +768,7 @@ $('spPractice').onclick = () => {
     technique: 'Look up at the end of every sentence. Eye contact builds trust.',
     checklist: ['I looked up at the end of most sentences', 'I paused at the || marks', 'I stressed the bold words', 'My closing line was strong'], opener: '' };
   location.hash = '#practice';
-  setTimeout(() => { selectTopic(t); say(`Let's practise ${t.title}. Target time is about ${speakMins(t.mins)}. Press Start preparation when ready.`); }, 50);
+  setTimeout(() => { selectTopic(t); P('custom', t, speakMins(t.mins)); }, 50);
 };
 
 /* ---------------- Progress ---------------- */
@@ -718,6 +794,6 @@ renderLevels(); renderGreats(); renderDrafts(); estimate(); route();
 if (!SR) bubble('Namaskaram! I\'m Vani. For live transcription, please open this page in Google Chrome. Timing, recording and the speech studio still work here.');
 document.addEventListener('click', function greet() {
   document.removeEventListener('click', greet);
-  if (!lastSaid) say('Namaskaram! I am Vani, your speech coach. Start at level one, pick a topic, and I will guide you.');
+  if (!lastSaid) P('greet');
 }, { once: true });
 })();
