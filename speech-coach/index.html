@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vani · Speech practice studio</title>
+<meta name="description" content="Vani, an animated speech coach: a Novice-to-Expert practice path with live transcription, instant feedback, camera playback, mock Q&A and a speech studio with print and teleprompter.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1629);--navy:light-dark(#14213D,#eef2fa);--ink:light-dark(#4A5876,#c3ccdd);--mute:light-dark(#6B7A93,#8f9bb3);--blue:light-dark(#1159A4,#5b9be3);--tint:light-dark(#E6F0FD,#16284a);--mag:light-dark(#C4157F,#f05cb3);--mag2:#DE1890;--pink:light-dark(#FCE8F3,#3a1630);--line:light-dark(#d9e2ef,#26355a);--card:light-dark(#ffffff,#121d36);--ok:light-dark(#1d7a46,#5fd08f);--okbg:light-dark(#e5f5ec,#143425)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{color:var(--navy);margin:0;line-height:1.15}
+h2{font-size:clamp(22px,2.6vw,28px)}
+h3{font-size:18px}
+a{color:var(--blue)}
+button{font:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+header{border-bottom:4px solid var(--blue)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px}
+.eyebrow{color:var(--mag);font-weight:700;font-size:13px;letter-spacing:.12em;margin:0 0 4px;text-transform:uppercase}
+header h1{font-size:clamp(26px,3.4vw,38px)}
+header p{margin:4px 0 0;color:var(--mute);font-size:14px}
+header img{height:40px;width:auto}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:13px 16px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;min-height:48px}
+nav a[aria-current=page]{color:var(--navy);border-color:var(--mag2)}
+nav a:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+main{padding-block:22px 40px}
+.layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.coach{position:sticky;top:64px;background:linear-gradient(170deg,var(--card),var(--tint));border:2px solid var(--blue);border-radius:20px;padding:16px;text-align:center}
+@media(max-width:900px){.coach{position:static;display:grid;grid-template-columns:120px 1fr;gap:12px;text-align:start;align-items:center}}
+#vani{width:100%;max-width:220px;height:auto;display:block;margin:0 auto}
+@media(max-width:900px){#vani{max-width:120px}}
+.coach .name{font-weight:700;color:var(--navy);margin-top:6px}
+.bubble{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px;min-height:64px;text-align:start;color:var(--navy)}
+.coachbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+@media(max-width:900px){.coachbar{justify-content:flex-start}}
+.btn{min-height:44px;padding:9px 16px;border-radius:10px;border:2px solid var(--blue);background:var(--card);color:var(--blue);font-weight:600;cursor:pointer}
+.btn:hover{background:var(--tint)}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.hot{background:var(--mag2);border-color:var(--mag2);color:#fff}
+.btn.small{min-height:36px;padding:5px 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px}
+.panel.blue{border-color:var(--blue);background:linear-gradient(170deg,var(--card),var(--tint))}
+.note{font-size:13px;color:var(--mute)}
+.levels{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
+.chip{min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--mag2);background:var(--pink);color:var(--mag)}
+.chip small{font-weight:500;color:var(--mute);margin-inline-start:4px}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.topic{text-align:start;border:2px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;cursor:pointer;color:var(--ink)}
+.topic:hover{border-color:var(--blue)}
+.topic[aria-pressed=true]{border-color:var(--blue);background:var(--tint)}
+.topic b{display:block;color:var(--navy)}
+.topic .te{color:var(--mag);font-size:14px}
+.topic .meta{font-size:13px;color:var(--mute);margin-top:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--okbg);color:var(--ok);margin-inline-start:6px}
+.detail{margin-top:18px}
+.detail ol{margin:8px 0;padding-inline-start:22px}
+.detail li{margin:3px 0}
+.tech{background:var(--pink);color:var(--mag);border-radius:12px;padding:8px 12px;font-weight:600;font-size:14px;margin:10px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stage{margin-top:18px;display:none}
+.stage.on{display:block}
+.recgrid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;align-items:start}
+@media(max-width:700px){.recgrid{grid-template-columns:1fr}}
+.timer{font-size:clamp(40px,6vw,60px);font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1}
+.timer small{font-size:18px;color:var(--mute);font-weight:500}
+.bar{height:12px;border-radius:6px;background:var(--tint);overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+.bar i.in{background:var(--ok)}
+.bar i.over{background:var(--mag2)}
+.live{min-height:120px;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);font-size:15px;color:var(--navy)}
+.live em{color:var(--mute);font-style:normal}
+video{width:100%;border-radius:12px;background:#000;aspect-ratio:4/3;object-fit:cover}
+.recdot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--mag2);margin-inline-end:6px;animation:pl 1.2s infinite}
+@keyframes pl{50%{opacity:.2}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.stat{border:2px solid var(--blue);border-radius:16px;padding:12px 14px;background:linear-gradient(170deg,var(--card),var(--tint))}
+.stat b{display:block;font-size:28px;line-height:1.1;color:var(--blue);font-variant-numeric:tabular-nums}
+.stat.hot{border-color:var(--mag2);background:linear-gradient(170deg,var(--card),var(--pink))}
+.stat.hot b{color:var(--mag)}
+.stat.good{border-color:var(--ok);background:linear-gradient(170deg,var(--card),var(--okbg))}
+.stat.good b{color:var(--ok)}
+.stat span{font-size:13px;color:var(--mute)}
+.tips{margin:8px 0;padding-inline-start:20px}
+.tips li{margin:5px 0}
+.checks label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.checks input{width:20px;height:20px;margin-top:2px;accent-color:var(--blue)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:800px){.grid2{grid-template-columns:1fr}}
+textarea,input[type=text],select{width:100%;font:inherit;color:var(--navy);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:340px;line-height:1.7;resize:vertical}
+select{min-height:44px}
+label.f{display:block;font-size:14px;font-weight:600;color:var(--navy);margin:10px 0 4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600}
+td.num{font-variant-numeric:tabular-nums}
+.lvlbars{display:grid;gap:8px}
+.lvl{display:grid;grid-template-columns:9em 1fr 3.5em;gap:10px;align-items:center;font-size:14px}
+.lvl i{display:block;height:12px;border-radius:6px;background:var(--blue);min-width:3px}
+.lvl b{text-align:right;color:var(--navy)}
+.qbig{font-size:clamp(20px,2.4vw,26px);font-weight:700;color:var(--navy);margin:10px 0}
+.howto ol{padding-inline-start:22px}
+.howto li{margin:6px 0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+/* teleprompter */
+#prompter{position:fixed;inset:0;background:#000;color:#fff;z-index:40;display:none;flex-direction:column}
+#prompter.on{display:flex}
+#prompter .pbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#111}
+#prompter .pbar label{color:#ccc;font-size:14px;display:flex;gap:6px;align-items:center}
+#prompter .pbar .btn{background:#222;color:#fff;border-color:#555}
+#ptext{flex:1;overflow:hidden;padding:40vh 8vw;font-size:clamp(30px,4.4vw,56px);line-height:1.5}
+#ptext.mirror{transform:scaleX(-1)}
+#prompter .guide{position:absolute;left:0;right:0;top:45%;height:3px;background:rgba(222,24,144,.6);pointer-events:none}
+.pause{color:var(--mag2);font-weight:700;padding:0 .2em}
+.crowd{background:rgba(17,89,164,.18);border-radius:6px;padding:0 .2em}
+#printArea{display:none}
+@media print{
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important;color:#000;font:20pt/1.8 Arial,sans-serif;padding:0}
+  #printArea h1{font-size:26pt;color:#000;margin:0 0 4pt}
+  #printArea .pmeta{font-size:12pt;color:#444;margin-bottom:18pt;border-bottom:1pt solid #999;padding-bottom:6pt}
+  #printArea .pause{color:#000}
+  #printArea .crowd{background:#e6e6e6}
+  #printArea p{margin:0 0 14pt}
+}
+@media(prefers-reduced-motion:reduce){.recdot{animation:none}#head.talk{animation:none!important}}
+/* avatar animation */
+#head{transform-origin:120px 170px;transform-box:view-box}
+#head.talk{animation:sway 2.4s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg) translateY(-1px)}}
+#eyes{transform-origin:120px 104px;transform-box:view-box;transition:transform .08s}
+#eyes.blink{transform:scaleY(.08)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div>
+    <p class="eyebrow">Speech practice studio</p>
+    <h1>Practise with Vani <span style="color:var(--mag)">వాణి</span></h1>
+    <p>Novice to expert speaking practice for Keerthi Reddy · Telugu and English · by CDS Group</p>
+  </div>
+  <img src="cds-logo.png" alt="CDS Group">
+</div></header>
+
+<nav aria-label="Sections"><div class="wrap">
+  <a href="#practice" id="n-practice">Practice path</a>
+  <a href="#qa" id="n-qa">Q&amp;A drill</a>
+  <a href="#studio" id="n-studio">Speech studio</a>
+  <a href="#progress" id="n-progress">My progress</a>
+  <a href="#help" id="n-help">How to use</a>
+</div></nav>
+
+<main><div class="wrap layout">
+  <!-- Coach -->
+  <aside class="coach" aria-label="Coach Vani">
+    <svg id="vani" viewBox="0 0 240 240" role="img" aria-label="Vani, your speech coach">
+      <defs><clipPath id="cc"><circle cx="120" cy="120" r="116"/></clipPath></defs>
+      <circle cx="120" cy="120" r="116" fill="var(--tint)" stroke="var(--blue)" stroke-width="3"/>
+      <g clip-path="url(#cc)">
+        <path d="M22 250 C30 200 72 182 120 182 C168 182 210 200 218 250Z" fill="#DE1890"/>
+        <path d="M120 182 C156 184 186 198 200 226 L190 250 L156 250 C152 220 142 198 120 190Z" fill="#1159A4"/>
+        <path d="M120 182 C156 184 186 198 200 226" fill="none" stroke="#E8B04A" stroke-width="4"/>
+        <path d="M104 150 L104 184 Q120 194 136 184 L136 150Z" fill="#B47552"/>
+        <g id="head">
+          <circle cx="120" cy="36" r="20" fill="#1c1a26"/>
+          <ellipse cx="120" cy="100" rx="58" ry="64" fill="#1c1a26"/>
+          <ellipse cx="76" cy="110" rx="8" ry="12" fill="#C38865"/>
+          <ellipse cx="164" cy="110" rx="8" ry="12" fill="#C38865"/>
+          <circle cx="76" cy="128" r="4.5" fill="#E8B04A"/>
+          <circle cx="164" cy="128" r="4.5" fill="#E8B04A"/>
+          <ellipse cx="120" cy="110" rx="44" ry="54" fill="#C98F6B"/>
+          <path d="M75 104 C72 62 98 46 120 48 C142 46 168 62 165 104 C158 82 142 70 122 66 L120 60 L118 66 C98 70 82 82 75 104Z" fill="#1c1a26"/>
+          <path d="M94 92 Q102 87 110 91" fill="none" stroke="#1c1a26" stroke-width="3" stroke-linecap="round"/>
+          <path d="M130 91 Q138 87 146 92" fill="none" stroke="#1c1a26" stroke-width="3" stroke-linecap="round"/>
+          <g id="eyes">
+            <ellipse cx="102" cy="104" rx="8" ry="5.5" fill="#fff"/>
+            <ellipse cx="138" cy="104" rx="8" ry="5.5" fill="#fff"/>
+            <circle cx="102" cy="104" r="3.8" fill="#2b1c14"/>
+            <circle cx="138" cy="104" r="3.8" fill="#2b1c14"/>
+            <circle cx="103.2" cy="102.8" r="1.2" fill="#fff"/>
+            <circle cx="139.2" cy="102.8" r="1.2" fill="#fff"/>
+          </g>
+          <circle cx="120" cy="84" r="3.2" fill="#C4157F"/>
+          <path d="M118 108 Q116 122 120 124 Q124 122 122 108" fill="none" stroke="#a86f4e" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="94" cy="126" rx="8" ry="4" fill="#e48a8a" opacity=".35"/>
+          <ellipse cx="146" cy="126" rx="8" ry="4" fill="#e48a8a" opacity=".35"/>
+          <path id="mouth" d="M106 140 Q120 148 134 140 Q120 144 106 140Z" fill="#8a3540"/>
+        </g>
+      </g>
+    </svg>
+    <div>
+      <div class="name">Vani · your speech coach</div>
+      <div class="bubble" id="bubble" aria-live="polite">Namaskaram! I'm Vani. Pick a level and a topic, and I'll guide you step by step.</div>
+      <div class="coachbar">
+        <button class="btn small" id="repeatBtn" type="button">Repeat</button>
+        <button class="btn small" id="muteBtn" type="button" aria-pressed="false">Voice on</button>
+        <select id="rateSel" aria-label="Coach speaking speed" style="width:auto;min-height:36px;padding:4px 8px;font-size:14px">
+          <option value="0.9">Slow</option><option value="1" selected>Normal</option><option value="1.12">Fast</option>
+        </select>
+      </div>
+    </div>
+  </aside>
+
+  <div>
+    <!-- PRACTICE -->
+    <section id="practice">
+      <p class="eyebrow">Practice path</p>
+      <h2>Five levels from first words to full rally</h2>
+      <p class="note" id="levelGoal"></p>
+      <div class="levels" id="levels" role="group" aria-label="Level"></div>
+      <div class="topics" id="topics"></div>
+
+      <div class="detail panel blue" id="detail" hidden>
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <p class="eyebrow" id="dLevel"></p>
+            <h3 id="dTitle"></h3>
+            <div class="te" id="dTe" style="color:var(--mag)"></div>
+          </div>
+          <div class="note" id="dTime"></div>
+        </div>
+        <p id="dBrief" style="margin:10px 0 4px"></p>
+        <div id="dExtra"></div>
+        <ol id="dSteps"></ol>
+        <div class="tech" id="dTech"></div>
+        <p class="note" id="dOpener"></p>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="explainBtn" type="button">Vani, explain this</button>
+          <label class="note" style="display:flex;gap:6px;align-items:center">Speak in
+            <select id="langSel" style="width:auto">
+              <option value="te-IN">Telugu</option><option value="en-IN">English</option>
+            </select></label>
+          <label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="camChk"> Record camera</label>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary" id="prepBtn" type="button">Start preparation</button>
+          <button class="btn hot" id="goBtn" type="button">Start speaking now</button>
+        </div>
+      </div>
+
+      <!-- recording stage -->
+      <div class="stage panel" id="stage">
+        <div class="recgrid">
+          <div>
+            <p class="eyebrow" id="sMode">Preparation</p>
+            <div class="timer" id="sTimer">0:00 <small id="sTarget"></small></div>
+            <div class="bar"><i id="sBar"></i></div>
+            <p class="note" id="sHint"></p>
+            <div class="live" id="sLive" aria-live="polite"><em>Your words will appear here as you speak.</em></div>
+            <div class="row" style="margin-top:12px">
+              <button class="btn" id="skipBtn" type="button">Skip prep, start speaking</button>
+              <button class="btn hot" id="stopBtn" type="button">Stop and get feedback</button>
+              <button class="btn" id="cancelBtn" type="button">Cancel</button>
+            </div>
+          </div>
+          <div>
+            <video id="cam" muted playsinline hidden></video>
+            <p class="note" id="camNote"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- feedback -->
+      <div class="stage panel blue" id="fb">
+        <p class="eyebrow">Feedback</p>
+        <h3 id="fbTitle"></h3>
+        <div class="stats" id="fbStats"></div>
+        <div class="grid2">
+          <div>
+            <h3 style="font-size:16px">What to work on</h3>
+            <ul class="tips" id="fbTips"></ul>
+          </div>
+          <div>
+            <h3 style="font-size:16px">Check yourself honestly</h3>
+            <div class="checks" id="fbChecks"></div>
+            <p class="note">Ticking these adds up to 30% of your score.</p>
+          </div>
+        </div>
+        <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;color:var(--navy)">Transcript</summary>
+          <div class="live" id="fbText" style="margin-top:8px"></div>
+        </details>
+        <div id="fbMedia" style="margin-top:12px"></div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn primary" id="saveBtn" type="button">Save this attempt</button>
+          <button class="btn" id="againBtn" type="button">Try again</button>
+          <button class="btn" id="claudeBtn" type="button">Copy for my Claude coach</button>
+        </div>
+        <p class="note">Scores come from timing, pace, filler words, phrase length and repetition, measured in your browser. For deeper coaching, paste into Claude with the telugu-speech-coach skill.</p>
+      </div>
+    </section>
+
+    <!-- Q&A -->
+    <section id="qa" hidden>
+      <p class="eyebrow">Q&amp;A drill</p>
+      <h2>Answer tough questions in 30 seconds</h2>
+      <p class="note">Vani asks a question out loud. Answer within 30 seconds: acknowledge briefly, bridge to your message, end with a clear line.</p>
+      <div class="panel blue" style="margin-top:14px">
+        <div class="row">
+          <label class="note" style="display:flex;gap:6px;align-items:center">Category
+            <select id="qaCat" style="width:auto"></select></label>
+          <label class="note" style="display:flex;gap:6px;align-items:center">Answer in
+            <select id="qaLang" style="width:auto"><option value="te-IN">Telugu</option><option value="en-IN">English</option></select></label>
+          <button class="btn primary" id="qaAsk" type="button">Ask me a question</button>
+        </div>
+        <div class="qbig" id="qaQ">Press "Ask me a question".</div>
+        <div class="timer" id="qaTimer" style="font-size:40px">0:30</div>
+        <div class="bar"><i id="qaBar"></i></div>
+        <div class="live" id="qaLive"><em>Your answer will appear here.</em></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn hot" id="qaStop" type="button" disabled>Stop</button>
+          <button class="btn" id="qaNext" type="button">Next question</button>
+        </div>
+        <div id="qaFb" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <!-- STUDIO -->
+    <section id="studio" hidden>
+      <p class="eyebrow">Speech studio</p>
+      <h2>Write, print, read from the teleprompter, then practise</h2>
+      <div class="grid2" style="margin-top:14px;grid-template-columns:2fr 1fr">
+        <div class="panel">
+          <label class="f" for="spTitle">Title</label>
+          <input type="text" id="spTitle" placeholder="e.g. Somajiguda colony meeting">
+          <div class="row" style="margin:10px 0 6px">
+            <button class="btn small" type="button" data-ins=" || ">Add pause ||</button>
+            <button class="btn small" type="button" data-wrap="**">Emphasis **bold**</button>
+            <button class="btn small" type="button" data-ins="(crowd) ">Crowd line</button>
+          </div>
+          <label class="f" for="spBody">Speech text (Telugu, English or both)</label>
+          <textarea id="spBody" placeholder="Write or paste the speech here. Mark pauses with || and crowd lines with (crowd)."></textarea>
+          <p class="note" id="spStats">0 words · about 0:00 to speak</p>
+        </div>
+        <div class="panel blue">
+          <label class="f" for="spAud">Audience</label>
+          <input type="text" id="spAud" placeholder="e.g. Women's group, 60 people">
+          <label class="f" for="spLang">Main language</label>
+          <select id="spLang"><option value="te-IN">Telugu</option><option value="en-IN">English</option></select>
+          <div style="display:grid;gap:8px;margin-top:14px">
+            <button class="btn primary" id="spPractice" type="button">Practise this speech</button>
+            <button class="btn" id="spPrompt" type="button">Teleprompter</button>
+            <button class="btn" id="spPrint" type="button">Print large-type copy</button>
+            <button class="btn" id="spSave" type="button">Save draft</button>
+            <button class="btn" id="spNew" type="button">New speech</button>
+            <button class="btn" id="spClaude" type="button">Copy for Claude to improve</button>
+          </div>
+          <label class="f" for="spDrafts" style="margin-top:16px">Saved drafts</label>
+          <select id="spDrafts"><option value="">Choose a draft…</option></select>
+          <p class="note">Drafts are kept in this browser only.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section id="progress" hidden>
+      <p class="eyebrow">My progress</p>
+      <h2>How you are improving</h2>
+      <div class="stats" id="pgStats"></div>
+      <div class="grid2">
+        <div class="panel"><h3>Topics passed by level</h3><p class="note">A topic counts as passed at a score of 70 or more.</p><div class="lvlbars" id="pgLevels" style="margin-top:10px"></div></div>
+        <div class="panel"><h3>Recent attempts</h3><div style="overflow-x:auto;margin-top:8px"><table><thead><tr><th>Date</th><th>Topic</th><th>Score</th><th>Time</th><th>Fillers</th></tr></thead><tbody id="pgTable"></tbody></table></div></div>
+      </div>
+      <div class="row" style="margin-top:14px"><button class="btn small" id="pgClear" type="button">Clear history</button></div>
+    </section>
+
+    <!-- HELP -->
+    <section id="help" hidden class="howto">
+      <p class="eyebrow">How to use</p>
+      <h2>Getting the most from Vani</h2>
+      <div class="grid2" style="margin-top:14px">
+        <div class="panel">
+          <h3>Daily routine (15 minutes)</h3>
+          <ol>
+            <li>Do one topic from your current level. Prepare, speak, read the feedback.</li>
+            <li>Fix the top tip and try the same topic once more.</li>
+            <li>Answer three questions in the Q&amp;A drill.</li>
+            <li>Save the better attempt. Move up a level when you pass 3 of 4 topics.</li>
+            <li>Once a week, copy your best transcript into Claude for deeper coaching.</li>
+          </ol>
+          <h3 style="margin-top:14px">Reading your scores</h3>
+          <ol>
+            <li><b>Time:</b> aim within 15% of the target.</li>
+            <li><b>Pace:</b> Telugu 80–120 words a minute, English 110–150.</li>
+            <li><b>Fillers:</b> "aa", "ee", "ante", "mari", "um", "like". Aim for 2 or fewer a minute.</li>
+            <li><b>Longest stretch:</b> the most words you said without a pause. Over 30 means you need more pauses.</li>
+          </ol>
+        </div>
+        <div class="panel">
+          <h3>Setup</h3>
+          <ol>
+            <li>Use <b>Google Chrome</b> on a laptop or Android phone for live transcription. Safari and Firefox may not transcribe.</li>
+            <li>Allow microphone (and camera, if you tick "Record camera") when the browser asks.</li>
+            <li>Use headphones or a quiet room for better transcripts.</li>
+            <li>Telugu transcription needs an internet connection.</li>
+          </ol>
+          <h3 style="margin-top:14px">Privacy</h3>
+          <p>Your recordings, drafts and scores stay in this browser. Nothing is sent to CDS. Live transcription is done by Chrome, which sends audio to Google's speech service to turn it into text.</p>
+          <h3 style="margin-top:14px">Limits</h3>
+          <p>Vani measures delivery, not meaning. Filler words are sometimes dropped by the transcriber, so your real count may be higher. Use the camera playback and your Claude coach for content and body language.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div></main>
+
+<div id="prompter" role="dialog" aria-label="Teleprompter">
+  <div class="pbar">
+    <button class="btn small" id="pPlay" type="button">Play</button>
+    <label>Speed <input type="range" id="pSpeed" min="10" max="120" value="40"></label>
+    <label>Size <input type="range" id="pSize" min="28" max="80" value="48"></label>
+    <label><input type="checkbox" id="pMirror"> Mirror</label>
+    <button class="btn small" id="pTop" type="button">Back to top</button>
+    <button class="btn small" id="pClose" type="button">Close (Esc)</button>
+  </div>
+  <div id="ptext"></div>
+  <div class="guide"></div>
+</div>
+<div id="printArea"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="curriculum.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
