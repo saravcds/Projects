@@ -92,6 +92,8 @@ video{width:100%;border-radius:12px;background:#000;aspect-ratio:4/3;object-fit:
 .tips li{margin:5px 0}
 .checks label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
 .checks input{width:20px;height:20px;margin-top:2px;accent-color:var(--blue)}
+.studiogrid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px}
+@media(max-width:1180px){.studiogrid{grid-template-columns:1fr}}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:800px){.grid2{grid-template-columns:1fr}}
 textarea,input[type=text],select{width:100%;font:inherit;color:var(--navy);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -327,7 +329,7 @@ td.num{font-variant-numeric:tabular-nums}
     <section id="studio" hidden>
       <p class="eyebrow">Speech studio</p>
       <h2>Write, print, read from the teleprompter, then practise</h2>
-      <div class="grid2" style="margin-top:14px;grid-template-columns:2fr 1fr">
+      <div class="studiogrid" style="margin-top:14px">
         <div class="panel">
           <label class="f" for="spTitle">Title</label>
           <input type="text" id="spTitle" placeholder="e.g. Somajiguda colony meeting">
